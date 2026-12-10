@@ -30,7 +30,7 @@ def site_files():
             if path.is_file() and path.suffix in ASSET_EXTENSIONS:
                 yield path
 
-    for path in (".nojekyll", "LICENSE", "resources/new_info.txt"):
+    for path in (".nojekyll", "LICENSE", "resources/new_info.txt", "resources/forms/hipaa-authorization.pdf"):
         yield ROOT / path
 
 

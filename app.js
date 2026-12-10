@@ -1093,7 +1093,7 @@ function renderResources() {
       <div class="resource-tags"><span>${escapeHtml(resource.category)}</span>${resource.stage ? `<span>${escapeHtml(resource.stage)}</span>` : ""}</div>
       <h3 class="resource-title">${escapeHtml(resource.title)}</h3>
       <p>${escapeHtml(resource.note)}</p>
-      <div class="resource-actions"><p class="financing-url">${escapeHtml(resource.url)}</p><button class="button-secondary ds-button" type="button" data-copy-resource="${resource.index}">${intakeIcon("copy")} Copy link</button></div>
+      <div class="resource-actions">${resource.format === "pdf" ? `<a class="ds-button" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener">Open PDF</a>` : `<p class="financing-url">${escapeHtml(resource.url)}</p>`}<button class="button-secondary ds-button" type="button" data-copy-resource="${resource.index}">${intakeIcon("copy")} Copy link</button></div>
     </article>`).join("")
     : '<p class="insurance-empty">No matching resources. Clear the filters or try another treatment.</p>';
 }
@@ -1307,7 +1307,7 @@ document.addEventListener("click", async (event) => {
   if (resourceButton) {
     const resource = resources[Number(resourceButton.dataset.copyResource)];
     try {
-      await copyText(resource.url);
+      await copyText(resource.format === "pdf" ? new URL(resource.url, document.baseURI).href : resource.url);
       showToast("Link copied to clipboard.");
     } catch (error) {
       showToast("Copy failed. Please try again.");
