@@ -558,12 +558,11 @@ test('managers can move New York insurers between scheduling rules and search th
   await clinic(page, 'NY').click();
   await page.getByRole('button', { name: 'Edit insurance rules' }).click();
   const dialog = page.getByRole('dialog', { name: 'Edit insurance rules' });
-  const insurers = dialog.getByLabel('Insurers');
   await expect(dialog).toContainText('New Hyde Park and Chelsea');
-  await expect(insurers).toHaveValue('Example Health');
-  await insurers.fill('');
-  await dialog.getByLabel('Scheduling rule').selectOption('consultOnly');
-  await insurers.fill('Example Health\nNew Example Plan');
+  await dialog.getByRole('combobox', { name: 'Move Example Health' }).selectOption('consultOnly');
+  await expect(dialog.getByRole('combobox', { name: 'Move Example Health' })).toBeFocused();
+  await dialog.getByRole('button', { name: 'Add insurer to IVK consultation only' }).click();
+  await dialog.getByLabel('New insurer name', { exact: true }).fill('New Example Plan');
   await dialog.getByRole('button', { name: 'Save insurance rules' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator('.insurance-table tbody td').last()).toContainText('Example Health');

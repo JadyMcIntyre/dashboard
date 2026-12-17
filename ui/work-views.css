@@ -197,7 +197,7 @@
   background-repeat: no-repeat;
 }
 
-:is(#resource-editor, #insurance-editor) textarea {
+#resource-editor textarea {
   min-height: 96px;
   padding-block: var(--ds-2);
   resize: vertical;
@@ -216,6 +216,71 @@
   margin-bottom: var(--ds-3);
 }
 
-#insurance-editor textarea { min-height: 156px; }
+#insurance-editor { width: min(1200px, calc(100% - 32px)); }
+
+.insurance-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--ds-3);
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+
+.insurance-board-lane {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-2);
+  min-width: 0;
+  padding: var(--ds-3);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-panel);
+  background: var(--ds-raised);
+}
+
+.insurance-board-lane h4 {
+  min-height: 3em;
+  font-size: var(--ds-type-small);
+  line-height: 1.5;
+}
+
+.insurance-board-lane ul {
+  display: grid;
+  gap: var(--ds-2);
+  max-height: min(45dvh, 440px);
+  overflow-y: auto;
+  padding: 3px;
+  margin: 0 -3px;
+  list-style: none;
+}
+
+.insurance-board-card {
+  display: grid;
+  gap: var(--ds-2);
+  min-width: 0;
+  padding: var(--ds-2);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+}
+
+.insurance-board-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ds-2);
+}
+
+#insurance-editor .insurance-board-controls :is(select, button) {
+  min-height: var(--ds-control);
+  font-size: var(--ds-type-small);
+}
+
+.insurance-board-controls .ds-button { padding-inline: var(--ds-2); }
+
+@media (max-width: 640px) {
+  .insurance-board-lane h4 { min-height: 0; }
+  .insurance-board-lane ul { max-height: none; }
+}
 
 #insurance-management-actions:not([hidden]) { margin-bottom: var(--ds-3); }
