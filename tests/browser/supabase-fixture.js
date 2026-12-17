@@ -5,6 +5,7 @@
     staff_profiles: { display_name: 'Alex', role: window.fixtureStaffRole || 'advisor' },
     company_email_contacts: [{ id: 1, label: 'Intake support', email: 'intake@example.test' }],
     advisor_invitations: [],
+    dashboard_resources: window.fixtureDashboardResources || [],
     staff_accounts: [
       { user_id: 'test-advisor', display_name: 'Alex', email: 'alex@example.test', role: window.fixtureStaffRole || 'advisor' },
       { user_id: 'test-colleague', display_name: 'Morgan', email: 'morgan@example.test', role: 'advisor' }
@@ -78,7 +79,7 @@
             return { error: null };
           },
           async maybeSingle() {
-            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours'].includes(table) || !changes) return response;
+            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources'].includes(table) || !changes) return response;
             const row = data[table].find(clinic =>
               [...filters].every(([key, value]) => key === 'schedule' ? JSON.stringify(clinic[key]) === value : clinic[key] === value)
             );

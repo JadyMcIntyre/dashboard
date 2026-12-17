@@ -280,6 +280,21 @@
 <h2 class="visually-hidden" id="resources-title">Testimonials / Resources</h2>
 </div></div>
 <div class="content-find-bar"><label class="content-search-field">Find a resource<input class="ds-input" id="resource-search" placeholder="Search title, treatment or when to send…" type="search"/></label><label>Resource type<select class="ds-input" id="resource-category"><option value="all">All resources</option><option value="Forms">Forms</option><option value="Education">Education &amp; preparation</option><option value="IVK testimonials">IVK testimonials</option><option value="Spravato testimonials">Spravato testimonials</option><option value="TMS testimonials">TMS testimonials</option><option value="Other">Other links</option></select></label><button class="button-secondary ds-button" id="resource-clear" type="button">Clear filters</button></div><p class="content-result-count" id="resource-count" role="status"></p><div class="stack" id="resources-list"></div>
+<dialog class="ds-dialog" id="resource-editor" aria-labelledby="resource-editor-title">
+  <h3 id="resource-editor-title">Edit resource</h3>
+  <form>
+    <label class="ds-field">Title<input class="ds-input" name="title" maxlength="200" required/></label>
+    <label class="ds-field">Category<select class="ds-input" name="category" required></select></label>
+    <label class="ds-field">Link<input class="ds-input" name="link" maxlength="2048" required/></label>
+    <label class="ds-field">When to share<input class="ds-input" name="stage" maxlength="120"/></label>
+    <label class="ds-field">Notes<textarea class="ds-input" name="note" maxlength="1000"></textarea></label>
+    <p role="status"></p>
+    <div class="template-toolbar">
+      <button class="ds-button" data-variant="primary" type="submit">Save resource</button>
+      <button class="ds-button" type="button" data-cancel-resource>Cancel</button>
+    </div>
+  </form>
+</dialog>
 </section>
 <section aria-label="Financing Options" aria-labelledby="financing-title" class="panel workspace-panel ds-work-view" data-workspace-view="financing-title" hidden=""><div class="section-heading"><div>
 <h2 class="visually-hidden" id="financing-title">Financing Options</h2>
@@ -447,4 +462,4 @@
 </div>
 </form>
 </div>
-</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=manage-clinic-data"></script><script src="./clinic-hours.js?v=1"></script><script src="./app.js?v=hipaa-form"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=1"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=manage-users"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=workspace-components"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=manage-users"></script><script src="./supabase-config.js"></script><script src="./staff-access.js?v=staff-directory"></script></body></html>
+</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=manage-clinic-data"></script><script src="./clinic-hours.js?v=1"></script><script src="./app.js?v=hipaa-form"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=1"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=manage-users"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=workspace-components"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=manage-users"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./staff-access.js?v=staff-directory"></script></body></html>

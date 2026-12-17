@@ -487,3 +487,34 @@ for (const theme of ['light', 'dark']) {
     });
   }
 }
+
+test('resource edits refresh the list and workspace search and are hidden in advisor view', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.fixtureStaffRole = 'manager';
+    window.fixtureDashboardResources = [{
+      id: 1, revision: 0, title: 'Example form', category: 'Forms',
+      url: 'https://example.test/form.pdf', format: 'pdf', stage: '', note: 'Original instructions'
+    }];
+  });
+  await openWorkspace(page, 'light', 'resources-title');
+  await page.getByRole('button', { name: 'Edit resource' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Edit resource' });
+  await dialog.getByLabel('Title').fill('Updated handover form');
+  await dialog.getByLabel('Notes').fill('Give this to the scheduling team');
+  await dialog.getByRole('button', { name: 'Save resource' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Updated handover form' })).toBeVisible();
+  await page.locator('#workspace-search-trigger').click();
+  await page.locator('#workspace-search').fill('scheduling team');
+  await page.getByRole('option', { name: /Updated handover form/ }).click();
+  await expect(page.getByRole('heading', { name: 'Updated handover form' })).toBeVisible();
+  await page.getByRole('button', { name: 'Account options' }).click();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.getByRole('button', { name: 'Edit resource' })).toHaveCount(0);
+  await page.reload();
+  await page.locator('#staff-sign-in input[name=email]').fill('alex@example.test');
+  await page.locator('#sign-in-password').fill('fixture-only');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.locator('#workspace-view-mode')).toHaveValue('advisor');
+  await expect(page.getByRole('button', { name: 'Edit resource' })).toHaveCount(0);
+});

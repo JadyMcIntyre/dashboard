@@ -80,6 +80,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
   const setClinicContactEditor = createClinicContactEditor(client);
   const setTreatmentPricingEditor = createTreatmentPricingEditor(client);
   const setClinicHoursEditor = createClinicHoursEditor(client);
+  const resourceEditor = createResourceEditor(client);
   let clinicDirectory = null;
   const templateEditors = createPersonalTemplateEditors(client);
   const setCommunityOwner = createTemplateCommunity(client, templateEditors.manageSharedTemplate);
@@ -88,18 +89,25 @@ if (!window.supabase || !window.renueSupabaseConfig) {
   let visibleUserId = null;
   let managerRole = null;
 
-  workspaceViewMode.addEventListener("change", () => {
-    if (!visibleUserId || !managerRole) return;
-    const mode = workspaceViewMode.value;
+  function setManagerWorkspaceMode(mode) {
     const viewRole = mode === "advisor" ? "advisor" : managerRole;
     templateEditors.setOwner(visibleUserId, viewRole);
     setAdvisorHoursOwner(visibleUserId, viewRole);
     setClinicContactEditor(visibleUserId, viewRole, clinicDirectory);
     setTreatmentPricingEditor(viewRole);
     setClinicHoursEditor(viewRole);
+    resourceEditor.setRole(viewRole);
     setStaffDirectory(viewRole, visibleUserId);
     setAdvisorInvitations(mode === "manager");
     applyWorkspaceViewMode(mode);
+  }
+
+  workspaceViewMode.addEventListener("change", () => {
+    if (!visibleUserId || !managerRole) return;
+    const mode = workspaceViewMode.value;
+    try { localStorage.setItem("renue-workspace-mode:" + visibleUserId, mode); }
+    catch { /* The view still switches when browser storage is unavailable. */ }
+    setManagerWorkspaceMode(mode);
   });
   let inviteSession = null;
 
@@ -145,13 +153,14 @@ if (!window.supabase || !window.renueSupabaseConfig) {
       return;
     }
 
-    const [directory, pricing, schedules] = await Promise.all([
-      fetchContactDirectory(client), fetchIvkPricing(client), fetchClinicSchedules(client)
+    const [directory, pricing, schedules, resourceCatalog] = await Promise.all([
+      fetchContactDirectory(client), fetchIvkPricing(client), fetchClinicSchedules(client), resourceEditor.fetchCatalog()
     ]);
     if (currentRevision !== revision) return;
     await workspaceInitialisation;
     if (currentRevision !== revision) return;
     clinicDirectory = directory;
+    resourceEditor.setCatalog(resourceCatalog);
     applyContactDirectory(directory);
 
     const role = data.role.charAt(0).toUpperCase() + data.role.slice(1);
@@ -164,11 +173,20 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     setClinicContactEditor(visibleUserId, data.role, clinicDirectory);
     setTreatmentPricingEditor(data.role, pricing);
     setClinicHoursEditor(data.role, schedules);
+    resourceEditor.setRole(data.role);
     managerRole = ["manager", "owner"].includes(data.role) ? data.role : null;
     workspaceViewControl.hidden = !managerRole;
     setStaffDirectory(data.role, visibleUserId);
     setAdvisorInvitations(Boolean(managerRole));
-    applyWorkspaceViewMode(managerRole ? "manager" : "advisor");
+    if (managerRole) {
+      let savedMode;
+      try { savedMode = localStorage.getItem("renue-workspace-mode:" + visibleUserId); }
+      catch { /* Use the default when browser storage is unavailable. */ }
+      if (savedMode === "advisor") setManagerWorkspaceMode("advisor");
+      else applyWorkspaceViewMode("manager");
+    } else {
+      applyWorkspaceViewMode("advisor");
+    }
     renderVoicemails();
     account.textContent = data.display_name + " · " + role;
     signIn.reset();
@@ -217,6 +235,8 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     setClinicContactEditor(null);
     setTreatmentPricingEditor(null, null);
     setClinicHoursEditor(null, new Map());
+    resourceEditor.setRole(null);
+    resourceEditor.setCatalog(null);
     clinicDirectory = null;
     closeAppointmentModal(null);
     workspace.hidden = true;

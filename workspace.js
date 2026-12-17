@@ -214,7 +214,7 @@ function buildWorkspaceSearchEntries() {
     add(script.title, subtitle, messagePreviewText(voicemailWithStaffName(script.body), script.locationId || selectedLocationId),
       "voicemail-title", { voicemail: index, clinic: script.locationId });
   });
-  resources.forEach((resource, index) => add(resource.title, `${resource.category} · ${resource.stage || resource.note}`, resource.url, "resources-title", { resource: index }));
+  resources.forEach((resource, index) => add(resource.title, `${resource.category} · ${resource.stage || resource.note}`, [resource.url, resource.note, resource.stage].filter(Boolean).join(" "), "resources-title", { resource: index }));
   treatmentGuides.forEach((guide) => add(guide.name, "Treatment guide", `${guide.summary} ${guide.facts.flat().join(" ")} ${guide.sections.flat().join(" ")}`, "treatment-title", { treatment: guide.id }));
   if (organizationContacts) add("Shared fax number", "All locations · " + organizationContacts.fax, "fax " + organizationContacts.fax.replace(/\D/g, ""), "hours-title");
   document.querySelectorAll(".company-email-table tbody tr").forEach((row) => {

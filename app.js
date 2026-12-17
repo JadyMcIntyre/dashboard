@@ -52,7 +52,7 @@ Please reply **NO** to cancel or reschedule.`,
 ];
 
 messageTemplates.push(...quickMessageTemplates);
-const resources = careResources;
+const resources = careResources.map(resource => ({ ...resource }));
 
 
 const financingClientLinks = {
@@ -1081,6 +1081,8 @@ function renderFinancingOptions() {
   financingContentContainer.innerHTML = financingOptionsContent;
 }
 
+let resourceEditingEnabled = false;
+
 function renderResources() {
   const query = document.querySelector("#resource-search").value.trim().toLocaleLowerCase();
   const category = document.querySelector("#resource-category").value;
@@ -1093,7 +1095,7 @@ function renderResources() {
       <div class="resource-tags"><span>${escapeHtml(resource.category)}</span>${resource.stage ? `<span>${escapeHtml(resource.stage)}</span>` : ""}</div>
       <h3 class="resource-title">${escapeHtml(resource.title)}</h3>
       <p>${escapeHtml(resource.note)}</p>
-      <div class="resource-actions">${resource.format === "pdf" ? `<a class="ds-button" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener">Open PDF</a>` : `<p class="financing-url">${escapeHtml(resource.url)}</p>`}<button class="button-secondary ds-button" type="button" data-copy-resource="${resource.index}">${intakeIcon("copy")} Copy link</button></div>
+      <div class="resource-actions">${resource.format === "pdf" ? `<a class="ds-button" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener">Open PDF</a>` : `<p class="financing-url">${escapeHtml(resource.url)}</p>`}<button class="button-secondary ds-button" type="button" data-copy-resource="${resource.index}">${intakeIcon("copy")} Copy link</button>${resourceEditingEnabled ? `<button class="ds-button" type="button" data-edit-resource="${resource.index}">Edit resource</button>` : ""}</div>
     </article>`).join("")
     : '<p class="insurance-empty">No matching resources. Clear the filters or try another treatment.</p>';
 }
