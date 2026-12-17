@@ -72,6 +72,91 @@ test('clinic opening hours update both advisor displays and hide editing in advi
   await expect(page.locator('#hours-list [data-weekday="Tuesday"]')).toContainText('11:00 AM - 3:30 PM');
 });
 
+test('owners can change access and must confirm deleting another account', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'owner'; });
+  await openWorkspace(page, 'dark', 'manage-users-title');
+  const morgan = page.getByRole('row', { name: /morgan@example.test/ });
+  await morgan.getByRole('button', { name: 'Change access for Morgan' }).click();
+  const access = page.getByRole('dialog', { name: 'Change access level' });
+  await access.getByLabel('Access level').selectOption('manager');
+  await access.getByRole('button', { name: 'Save access' }).click();
+  await expect(morgan).toContainText('Manager');
+  await expect(page.getByRole('button', { name: 'Delete for Alex' })).toHaveCount(0);
+
+  const confirm = page.getByRole('dialog', { name: 'Delete staff account' });
+  await morgan.getByRole('button', { name: 'Delete for Morgan' }).click();
+  await expect(confirm).toContainText('morgan@example.test');
+  await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await confirm.getByRole('button', { name: 'Cancel' }).click();
+  await expect(morgan).toBeVisible();
+  await morgan.getByRole('button', { name: 'Delete for Morgan' }).click();
+  await confirm.getByRole('button', { name: 'Delete account' }).click();
+  await expect(morgan).toHaveCount(0);
+});
+
+test('managers can invite an advisor and see pending setup', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'advisor-hours-title');
+  const invitations = page.locator('#advisor-invitations .advisor-invitations');
+  await expect(invitations).toBeHidden();
+  const manageUsers = page.getByRole('link', { name: 'Manage users' });
+  await manageUsers.click();
+  await expect(page).toHaveURL(/#manage-users-title$/);
+  await expect(page.getByRole('row', { name: /morgan@example.test/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Delete for Morgan' })).toHaveCount(0);
+  await invitations.getByLabel('Work email').fill('future-advisor@example.test');
+  await invitations.getByRole('button', { name: 'Invite advisor' }).click();
+  await expect(invitations.getByRole('status')).toHaveText('Invitation sent.');
+  await expect(invitations.getByRole('listitem')).toContainText('future-advisor@example.test');
+  await expect(invitations.getByRole('listitem')).toContainText('Awaiting setup');
+
+  await page.getByRole('button', { name: 'Account options' }).click();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await page.keyboard.press('Escape');
+  await expect(invitations).toBeHidden();
+  await expect(manageUsers).toBeHidden();
+  await expect(page).toHaveURL(/#insurance-title$/);
+});
+
+test('managers can link an existing schedule and add an advisor account to the roster', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'advisor-hours-title');
+  const taylor = page.getByRole('row', { name: /Taylor/ });
+  await taylor.getByRole('button', { name: 'Link account for Taylor' }).click();
+  const link = page.getByRole('dialog', { name: 'Link account for Taylor' });
+  await link.getByLabel('Advisor email').fill('taylor@example.test');
+  await link.getByRole('button', { name: 'Link account' }).click();
+  await expect(link).toBeHidden();
+  await expect(taylor).toContainText('9:15 AM – 5:30 PM');
+  await expect(taylor.getByRole('button', { name: 'Link account for Taylor' })).toHaveCount(0);
+
+  const addButton = page.getByRole('button', { name: 'Add advisor', exact: true });
+  await addButton.click();
+  const add = page.getByRole('dialog', { name: 'Add advisor' });
+  await add.getByLabel('Advisor email').fill('unknown@example.test');
+  await add.getByRole('button', { name: 'Add advisor', exact: true }).click();
+  await expect(add.getByRole('status')).toContainText('No existing advisor account');
+  await add.getByLabel('Advisor email').fill('jordan@example.test');
+  await add.getByRole('button', { name: 'Add advisor', exact: true }).click();
+  const hours = page.getByRole('dialog', { name: 'Edit Jordan’s hours' });
+  await expect(hours).toBeVisible();
+  const jordan = page.getByRole('row', { name: /Jordan/ });
+  await expect(jordan).toContainText('Hours need to be set');
+  await expect(hours.getByRole('switch', { name: 'Monday working' })).not.toBeChecked();
+  await hours.getByRole('switch', { name: 'Monday working' }).check();
+  await hours.getByLabel('Monday start').fill('09:00');
+  await hours.getByLabel('Monday end').fill('17:00');
+  await hours.getByRole('button', { name: 'Save hours' }).click();
+  await expect(hours).toBeHidden();
+  await expect(jordan).toContainText('9:00 AM – 5:00 PM');
+  await expect(jordan).not.toContainText('Hours need to be set');
+
+  await page.getByRole('button', { name: 'Account options' }).click();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await page.keyboard.press('Escape');
+  await expect(addButton).toBeHidden();
+});
+
 test('a manager can edit Chelsea IV ketamine pricing for the treatment guide', async ({ page }) => {
   await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
   await openWorkspace(page, 'dark');
