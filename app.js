@@ -1082,12 +1082,14 @@ function renderFinancingOptions() {
 }
 
 let resourceEditingEnabled = false;
+let showingArchivedResources = false;
 
 function renderResources() {
   const query = document.querySelector("#resource-search").value.trim().toLocaleLowerCase();
   const category = document.querySelector("#resource-category").value;
   const visible = resources.map((resource, index) => ({ ...resource, index })).filter((resource) =>
-    (category === "all" || resource.category === category)
+    Boolean(resource.archived) === showingArchivedResources
+    && (category === "all" || resource.category === category)
     && `${resource.title} ${resource.note} ${resource.stage || ""} ${resource.category}`.toLocaleLowerCase().includes(query));
   document.querySelector("#resource-count").textContent = `${visible.length} ${visible.length === 1 ? "resource" : "resources"}`;
   resourcesList.innerHTML = visible.length ? visible.map((resource) => `
@@ -1095,9 +1097,9 @@ function renderResources() {
       <div class="resource-tags"><span>${escapeHtml(resource.category)}</span>${resource.stage ? `<span>${escapeHtml(resource.stage)}</span>` : ""}</div>
       <h3 class="resource-title">${escapeHtml(resource.title)}</h3>
       <p>${escapeHtml(resource.note)}</p>
-      <div class="resource-actions">${resource.format === "pdf" ? `<a class="ds-button" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener">Open PDF</a>` : `<p class="financing-url">${escapeHtml(resource.url)}</p>`}<button class="button-secondary ds-button" type="button" data-copy-resource="${resource.index}">${intakeIcon("copy")} Copy link</button>${resourceEditingEnabled ? `<button class="ds-button" type="button" data-edit-resource="${resource.index}">Edit resource</button>` : ""}</div>
+      <div class="resource-actions">${resource.format === "pdf" ? `<a class="ds-button" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener">Open PDF</a>` : `<p class="financing-url">${escapeHtml(resource.url)}</p>`}<button class="button-secondary ds-button" type="button" data-copy-resource="${resource.index}">${intakeIcon("copy")} Copy link</button>${resourceEditingEnabled ? `<button class="ds-button" type="button" data-edit-resource="${resource.index}">${resource.archived ? "Manage archived resource" : "Edit resource"}</button>` : ""}</div>
     </article>`).join("")
-    : '<p class="insurance-empty">No matching resources. Clear the filters or try another treatment.</p>';
+    : `<p class="insurance-empty">${showingArchivedResources ? "No matching archived resources." : "No matching resources."}</p>`;
 }
 
 function renderInsuranceTable() {

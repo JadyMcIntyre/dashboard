@@ -60,11 +60,16 @@
       },
       from(table) {
         const response = { data: structuredClone(data[table] || []), error: null };
+        if (table === 'dashboard_resources' && !window.fixtureDashboardResources) {
+          response.error = { code: 'PGRST205' };
+        }
         let changes;
+        let insert;
         const filters = new Map();
         const query = {
           select: () => query,
           update(values) { changes = values; return query; },
+          insert(values) { insert = values; return query; },
           eq(key, value) { filters.set(key, value); return query; },
           order: () => query,
           is(key, value) { filters.set(key, value); return query; }, in: () => query, neq: () => query, or: () => query,
@@ -79,6 +84,12 @@
             return { error: null };
           },
           async maybeSingle() {
+            if (table === 'dashboard_resources' && insert) {
+              const id = Math.max(0, ...data[table].map(row => row.id)) + 1;
+              const row = { id, revision: 0, archived: false, ...insert };
+              data[table].push(row);
+              return { data: { ...row }, error: null };
+            }
             if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources'].includes(table) || !changes) return response;
             const row = data[table].find(clinic =>
               [...filters].every(([key, value]) => key === 'schedule' ? JSON.stringify(clinic[key]) === value : clinic[key] === value)

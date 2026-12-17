@@ -518,3 +518,37 @@ test('resource edits refresh the list and workspace search and are hidden in adv
   await expect(page.locator('#workspace-view-mode')).toHaveValue('advisor');
   await expect(page.getByRole('button', { name: 'Edit resource' })).toHaveCount(0);
 });
+
+test('managers can add resources, archive them from search, and restore them', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.fixtureStaffRole = 'manager';
+    window.fixtureDashboardResources = [];
+  });
+  await openWorkspace(page, 'light', 'resources-title');
+  await page.getByRole('button', { name: 'Add resource' }).click();
+  const add = page.getByRole('dialog', { name: 'Add resource' });
+  await add.getByLabel('Title').fill('Scheduling checklist');
+  await add.getByLabel('Link', { exact: true }).fill('https://example.test/checklist');
+  await add.getByRole('button', { name: 'Save resource' }).click();
+  const heading = page.getByRole('heading', { name: 'Scheduling checklist' });
+  await expect(heading).toBeVisible();
+
+  await page.getByRole('button', { name: 'Edit resource' }).click();
+  await page.getByRole('button', { name: 'Archive resource' }).click();
+  await expect(heading).toBeHidden();
+  await page.getByRole('button', { name: 'Search workspace' }).click();
+  await page.locator('#workspace-search').fill('Scheduling checklist');
+  await expect(page.getByRole('option', { name: /Scheduling checklist/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Show archived' }).click();
+  await expect(heading).toBeVisible();
+  await page.getByRole('button', { name: 'Manage archived resource' }).click();
+  await page.getByRole('button', { name: 'Restore resource' }).click();
+  await expect(heading).toBeHidden();
+  await page.getByRole('button', { name: 'Show active' }).click();
+  await expect(heading).toBeVisible();
+  await page.getByRole('button', { name: 'Search workspace' }).click();
+  await page.locator('#workspace-search').fill('Scheduling checklist');
+  await expect(page.getByRole('option', { name: /Scheduling checklist/ })).toBeVisible();
+});
