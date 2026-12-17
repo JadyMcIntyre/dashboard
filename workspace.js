@@ -181,11 +181,10 @@ document.querySelector(".clinic-contact").addEventListener("click", async (event
 function buildWorkspaceSearchEntries() {
   const entries = [];
   const add = (title, subtitle, body, view, extra = {}) => entries.push({ title, subtitle, body, view, ...extra });
-  const groups = { inNetwork: "In network", outOfNetwork: "Out of network · Schedule evaluation", outOfNetworkWithBenefits: "OON benefits: evaluation · No OON benefits: IVK consultation / SCA", consultOnly: "IVK consultation only", doNotSchedule: "Do not schedule evaluation" };
   for (const [clinicId, clinic] of Object.entries(clinicLocations)) {
     const catalog = insuranceCatalogByState[clinic.state] || {};
     const name = clinic.name || clinic.hoursName;
-    for (const [group, label] of Object.entries(groups)) {
+    for (const [group, label] of Object.entries(insuranceRuleLabels)) {
       (catalog[group] || []).forEach((insurer) =>
         add(insurer, `${name} · ${label}`, insurer, "insurance-title", { insurer, clinic: clinicId }));
     }

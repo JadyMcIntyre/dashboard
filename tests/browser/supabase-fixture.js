@@ -6,6 +6,7 @@
     company_email_contacts: [{ id: 1, label: 'Intake support', email: 'intake@example.test' }],
     advisor_invitations: [],
     dashboard_resources: window.fixtureDashboardResources || [],
+    dashboard_insurance_rules: window.fixtureInsuranceRules || [],
     staff_accounts: [
       { user_id: 'test-advisor', display_name: 'Alex', email: 'alex@example.test', role: window.fixtureStaffRole || 'advisor' },
       { user_id: 'test-colleague', display_name: 'Morgan', email: 'morgan@example.test', role: 'advisor' }
@@ -90,7 +91,7 @@
               data[table].push(row);
               return { data: { ...row }, error: null };
             }
-            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources'].includes(table) || !changes) return response;
+            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources', 'dashboard_insurance_rules'].includes(table) || !changes) return response;
             const row = data[table].find(clinic =>
               [...filters].every(([key, value]) => key === 'schedule' ? JSON.stringify(clinic[key]) === value : clinic[key] === value)
             );

@@ -543,3 +543,38 @@ test('managers can add resources, archive them from search, and restore them', a
   await page.locator('#workspace-search').fill('Scheduling checklist');
   await expect(page.getByRole('option', { name: /Scheduling checklist/ })).toBeVisible();
 });
+
+test('managers can move New York insurers between scheduling rules and search the saved result', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.fixtureStaffRole = 'manager';
+    window.fixtureInsuranceRules = [{
+      state: 'NY', revision: 0, rules: {
+        inNetwork: ['Example Health'], outOfNetwork: [],
+        outOfNetworkWithBenefits: [], consultOnly: [], doNotSchedule: []
+      }
+    }];
+  });
+  await openWorkspace(page, 'light', 'insurance-title');
+  await clinic(page, 'NY').click();
+  await page.getByRole('button', { name: 'Edit insurance rules' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Edit insurance rules' });
+  const insurers = dialog.getByLabel('Insurers');
+  await expect(dialog).toContainText('New Hyde Park and Chelsea');
+  await expect(insurers).toHaveValue('Example Health');
+  await insurers.fill('');
+  await dialog.getByLabel('Scheduling rule').selectOption('consultOnly');
+  await insurers.fill('Example Health\nNew Example Plan');
+  await dialog.getByRole('button', { name: 'Save insurance rules' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.insurance-table tbody td').last()).toContainText('Example Health');
+
+  await page.getByRole('button', { name: 'Search workspace' }).click();
+  await page.locator('#workspace-search').fill('New Example Plan');
+  const matches = page.getByRole('option', { name: /New Example Plan.*IVK consultation/ });
+  await expect(matches).toHaveCount(2);
+  await matches.filter({ hasText: 'Chelsea' }).click();
+  await expect(page.locator('.insurance-table tbody td').last()).toContainText('New Example Plan');
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.getByRole('button', { name: 'Edit insurance rules' })).toBeHidden();
+  await expect(page.locator('.insurance-table tbody td').last()).toContainText('New Example Plan');
+});

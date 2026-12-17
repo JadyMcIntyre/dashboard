@@ -293,7 +293,7 @@ const fallbackOfficeHours = [
   },
 ];
 
-const insuranceCatalogByState = {
+const defaultInsuranceCatalogByState = {
   "NY": {
     "inNetwork": [
       "Emblem",
@@ -373,6 +373,15 @@ const insuranceCatalogByState = {
   }
 };
 
+
+const insuranceRuleLabels = {
+  inNetwork: "In network",
+  outOfNetwork: "Out of network · Schedule evaluation",
+  outOfNetworkWithBenefits: "OON benefits: evaluation · No OON benefits: IVK consultation / SCA",
+  consultOnly: "IVK consultation only",
+  doNotSchedule: "Do not schedule evaluation"
+};
+const insuranceCatalogByState = { ...defaultInsuranceCatalogByState };
 
 let selectedState = "";
 let selectedLocationId = "";

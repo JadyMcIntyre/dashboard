@@ -170,13 +170,13 @@
 .staff-account-dialog .template-toolbar { justify-content: flex-end; }
 .staff-account-dialog [data-variant="danger"] { color: var(--ds-danger, var(--ds-text)); }
 
-#resource-editor {
+:is(#resource-editor, #insurance-editor) {
   width: min(540px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
 }
 
-#resource-editor form {
+:is(#resource-editor, #insurance-editor) form {
   display: grid;
   gap: var(--ds-4);
   margin-top: var(--ds-4);
@@ -186,7 +186,7 @@
   min-height: 42px;
 }
 
-:is(#resource-category, #resource-editor select).ds-input {
+:is(#resource-category, #resource-editor select, #insurance-editor select).ds-input {
   appearance: none;
   min-height: 42px;
   padding-inline-end: 36px;
@@ -197,17 +197,17 @@
   background-repeat: no-repeat;
 }
 
-#resource-editor textarea {
+:is(#resource-editor, #insurance-editor) textarea {
   min-height: 96px;
   padding-block: var(--ds-2);
   resize: vertical;
 }
 
-#resource-editor [role="status"]:empty {
+:is(#resource-editor, #insurance-editor) [role="status"]:empty {
   display: none;
 }
 
-#resource-editor .template-toolbar {
+:is(#resource-editor, #insurance-editor) .template-toolbar {
   padding-top: var(--ds-4);
   border-top: 1px solid var(--ds-border);
 }
@@ -215,3 +215,7 @@
 #resource-management-actions:not([hidden]) {
   margin-bottom: var(--ds-3);
 }
+
+#insurance-editor textarea { min-height: 156px; }
+
+#insurance-management-actions:not([hidden]) { margin-bottom: var(--ds-3); }

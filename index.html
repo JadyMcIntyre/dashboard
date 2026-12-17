@@ -149,7 +149,24 @@
 <h2 class="visually-hidden" id="insurance-title">Insurance</h2>
 </div>
 </div>
-<div class="insurance-find"><label for="insurance-search">Find an insurer</label><div class="ds-search"><svg class="ds-icon" aria-hidden="true" focusable="false"><use href="./assets/renue-icons.svg#search"></use></svg><input class="ds-input" id="insurance-search" placeholder="Search this clinic’s insurance lists…" type="search"/></div><p id="insurance-search-status" role="status"></p></div><div class="insurance-table-container" id="insurance-table-container"></div>
+<div class="insurance-find"><label for="insurance-search">Find an insurer</label><div class="ds-search"><svg class="ds-icon" aria-hidden="true" focusable="false"><use href="./assets/renue-icons.svg#search"></use></svg><input class="ds-input" id="insurance-search" placeholder="Search this clinic’s insurance lists…" type="search"/></div><p id="insurance-search-status" role="status"></p></div><div class="template-toolbar" id="insurance-management-actions" hidden>
+  <button class="ds-button" id="insurance-edit" type="button">Edit insurance rules</button>
+</div>
+<div class="insurance-table-container" id="insurance-table-container"></div>
+<dialog class="ds-dialog" id="insurance-editor" aria-labelledby="insurance-editor-title">
+  <h3 id="insurance-editor-title">Edit insurance rules</h3>
+  <form aria-describedby="insurance-editor-scope insurance-editor-instructions">
+    <p class="view-description" id="insurance-editor-scope"></p>
+    <label class="ds-field">Scheduling rule<select class="ds-input" name="rule"></select></label>
+    <label class="ds-field">Insurers<textarea class="ds-input" name="insurers" aria-describedby="insurance-editor-instructions"></textarea></label>
+    <p class="view-description" id="insurance-editor-instructions">Use one insurer per line. To move an insurer, remove it from its old rule and add it to the new one before saving.</p>
+    <p role="status"></p>
+    <div class="template-toolbar">
+      <button class="ds-button" data-variant="primary" type="submit">Save insurance rules</button>
+      <button class="ds-button" type="button" data-cancel-insurance>Cancel</button>
+    </div>
+  </form>
+</dialog>
 </section>
 <section aria-label="Text Messages" aria-labelledby="messages-title" class="panel workspace-panel" data-workspace-view="messages-title" hidden=""><div class="section-heading"><div>
 <h2 class="visually-hidden" id="messages-title">Text Messages</h2>
@@ -467,4 +484,4 @@
 </div>
 </form>
 </div>
-</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=manage-clinic-data"></script><script src="./clinic-hours.js?v=1"></script><script src="./app.js?v=hipaa-form"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=1"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=manage-users"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=workspace-components"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=manage-users"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./staff-access.js?v=staff-directory"></script></body></html>
+</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=manage-clinic-data"></script><script src="./clinic-hours.js?v=1"></script><script src="./app.js?v=hipaa-form"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=1"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=manage-users"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=workspace-components"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=manage-users"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js"></script><script src="./staff-access.js?v=staff-directory"></script></body></html>
