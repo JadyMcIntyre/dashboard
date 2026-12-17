@@ -24,7 +24,6 @@ test('a manager can update the selected clinic and see the same contact across t
   await clinic(page, 'CHELSEA').click();
   await expect(page.locator('#context-phone')).toHaveText('212-555-0199');
 
-  await page.getByRole('button', { name: 'Account options' }).click();
   await page.getByLabel('Workspace view').selectOption('advisor');
   await page.keyboard.press('Escape');
   await expect(manage).toBeHidden();
@@ -64,7 +63,6 @@ test('clinic opening hours update both advisor displays and hide editing in advi
   await expect(dialog).toBeHidden();
   await expect(page.locator('#fab-hours')).toHaveText('Tue 11:00 AM-3:30 PM');
 
-  await page.getByRole('button', { name: 'Account options' }).click();
   await page.getByLabel('Workspace view').selectOption('advisor');
   await page.keyboard.press('Escape');
   await expect(edit).toBeHidden();
@@ -110,7 +108,6 @@ test('managers can invite an advisor and see pending setup', async ({ page }) =>
   await expect(invitations.getByRole('listitem')).toContainText('future-advisor@example.test');
   await expect(invitations.getByRole('listitem')).toContainText('Awaiting setup');
 
-  await page.getByRole('button', { name: 'Account options' }).click();
   await page.getByLabel('Workspace view').selectOption('advisor');
   await page.keyboard.press('Escape');
   await expect(invitations).toBeHidden();
@@ -151,7 +148,6 @@ test('managers can link an existing schedule and add an advisor account to the r
   await expect(jordan).toContainText('9:00 AM – 5:00 PM');
   await expect(jordan).not.toContainText('Hours need to be set');
 
-  await page.getByRole('button', { name: 'Account options' }).click();
   await page.getByLabel('Workspace view').selectOption('advisor');
   await page.keyboard.press('Escape');
   await expect(addButton).toBeHidden();
@@ -183,7 +179,6 @@ test('managers can switch between management and advisor views', async ({ page }
   await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
   await openWorkspace(page, 'light', 'messages-title');
   const nav = page.getByRole('navigation', { name: 'Workspace tools' });
-  const account = page.getByRole('button', { name: 'Account options' });
   const mode = page.getByLabel('Workspace view');
   await expect(page).toHaveURL(/#insurance-title$/);
   await expect(nav.getByRole('link').first()).toHaveText('Manage templates');
@@ -191,7 +186,7 @@ test('managers can switch between management and advisor views', async ({ page }
   await expect(nav.getByRole('link', { name: 'Voicemail scripts', exact: true })).toBeHidden();
   await page.keyboard.press('Control+k');
   await page.locator('#workspace-search').fill('Clinic callback');
-  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(page.locator('#workspace-search-items').getByRole('option')).toHaveCount(0);
   await page.keyboard.press('Escape');
 
   await nav.getByRole('link', { name: 'Advisor hours' }).click();
@@ -208,7 +203,6 @@ test('managers can switch between management and advisor views', async ({ page }
   await monday.click();
   await expect(start).toHaveValue('10:00');
   await hours.getByRole('button', { name: 'Cancel' }).click();
-  await account.click();
   await expect(mode).toHaveValue('manager');
   await mode.selectOption('advisor');
   await page.keyboard.press('Escape');
@@ -218,7 +212,6 @@ test('managers can switch between management and advisor views', async ({ page }
   await nav.getByRole('link', { name: 'Messages', exact: true }).click();
   await expect(page.getByRole('article', { name: 'Selected message' })).toBeVisible();
 
-  await account.click();
   await mode.selectOption('manager');
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/#insurance-title$/);
@@ -408,15 +401,14 @@ test('Voicemail scripts remain selectable, read aloud, and free of copy controls
   await expect(selected.getByRole('button', { name: /copy/i })).toHaveCount(0);
 });
 
-test('Resources filter and keep their copy actions', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('Resources filter and provide direct links', async ({ page }) => {
   await openWorkspace(page, 'dark', 'resources-title');
   const cards = page.locator('#resources-list article');
   await expect(cards.first()).toBeVisible();
   await page.locator('#resource-category').selectOption('Education');
   await expect(cards.first().locator('.resource-tags')).toContainText('Education');
-  await cards.first().getByRole('button', { name: 'Copy link' }).click();
-  await expect(page.locator('#toast')).toHaveText('Link copied to clipboard.');
+  await expect(cards.first().getByRole('link', { name: 'Open link' })).toHaveAttribute('href', /^https:\/\//);
+  await expect(cards.first().getByRole('button', { name: 'Copy link' })).toHaveCount(0);
   await page.locator('#resource-search').fill('zz-no-matches');
   await expect(page.getByText('No matching resources', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Clear filters' }).click();
@@ -508,7 +500,6 @@ test('resource edits refresh the list and workspace search and are hidden in adv
   await page.locator('#workspace-search').fill('scheduling team');
   await page.getByRole('option', { name: /Updated handover form/ }).click();
   await expect(page.getByRole('heading', { name: 'Updated handover form' })).toBeVisible();
-  await page.getByRole('button', { name: 'Account options' }).click();
   await page.getByLabel('Workspace view').selectOption('advisor');
   await expect(page.getByRole('button', { name: 'Edit resource' })).toHaveCount(0);
   await page.reload();

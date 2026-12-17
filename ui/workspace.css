@@ -272,3 +272,28 @@
 .search-result .command-result-icon { color: var(--ds-muted); width: 15px; height: 15px; }
 .search-result .command-result-label { flex: 1; min-width: 0; }
 .search-result[aria-selected="true"] .command-result-icon { color: var(--ds-accent); }
+
+#workspace-view-control:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+  color: var(--ds-muted);
+  font-size: var(--ds-type-small);
+  white-space: nowrap;
+}
+
+#workspace-view-mode {
+  min-height: 36px;
+}
+
+@media (max-width: 680px) {
+  .workspace-topbar:has(#workspace-view-control:not([hidden])) {
+    flex-wrap: wrap;
+    padding-block: var(--ds-2);
+  }
+
+  #workspace-view-control {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

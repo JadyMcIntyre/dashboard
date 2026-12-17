@@ -25,7 +25,6 @@
 #resources-list .resource-tags { margin: 0; }
 #resources-list .resource-tags span { background: var(--ds-raised); color: var(--ds-muted); }
 #resources-list .resource-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-2); border-top: 1px solid var(--ds-border); padding-top: var(--ds-2); margin-top: var(--ds-2); }
-#resources-list .resource-actions .financing-url { flex: 1 1 12ch; min-width: 0; color: var(--ds-muted); font-size: var(--ds-type-caption); }
 #resources-list > .insurance-empty { grid-column: 1 / -1; color: var(--ds-muted); background: var(--ds-surface); border-color: var(--ds-border); }
 
 .ds-work-view .hours-address, .ds-work-view .hours-time, .ds-work-view .email-count { color: var(--ds-muted); }

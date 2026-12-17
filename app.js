@@ -1097,7 +1097,7 @@ function renderResources() {
       <div class="resource-tags"><span>${escapeHtml(resource.category)}</span>${resource.stage ? `<span>${escapeHtml(resource.stage)}</span>` : ""}</div>
       <h3 class="resource-title">${escapeHtml(resource.title)}</h3>
       <p>${escapeHtml(resource.note)}</p>
-      <div class="resource-actions">${resource.format === "pdf" ? `<a class="ds-button" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener">Open PDF</a>` : `<p class="financing-url">${escapeHtml(resource.url)}</p>`}<button class="button-secondary ds-button" type="button" data-copy-resource="${resource.index}">${intakeIcon("copy")} Copy link</button>${resourceEditingEnabled ? `<button class="ds-button" type="button" data-edit-resource="${resource.index}">${resource.archived ? "Manage archived resource" : "Edit resource"}</button>` : ""}</div>
+      <div class="resource-actions">${/^(https?:\/\/|\.\/resources\/forms\/)/i.test(resource.url) ? `<a class="ds-button" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener">${resource.format === "pdf" ? "Open PDF" : "Open link"}</a>` : ""}${resourceEditingEnabled ? `<button class="ds-button" type="button" data-edit-resource="${resource.index}">${resource.archived ? "Manage archived resource" : "Edit resource"}</button>` : ""}</div>
     </article>`).join("")
     : `<p class="insurance-empty">${showingArchivedResources ? "No matching archived resources." : "No matching resources."}</p>`;
 }
@@ -1306,19 +1306,6 @@ document.addEventListener("click", async (event) => {
     }
     return;
   }
-
-  const resourceButton = event.target.closest("[data-copy-resource]");
-  if (resourceButton) {
-    const resource = resources[Number(resourceButton.dataset.copyResource)];
-    try {
-      await copyText(resource.format === "pdf" ? new URL(resource.url, document.baseURI).href : resource.url);
-      showToast("Link copied to clipboard.");
-    } catch (error) {
-      showToast("Copy failed. Please try again.");
-    }
-    return;
-  }
-
 });
 
 appointmentForm.addEventListener("input", (event) => {

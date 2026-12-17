@@ -68,13 +68,6 @@
     <svg class="ds-icon account-chevron" aria-hidden="true" focusable="false"><use href="./assets/renue-icons.svg#account-toggle"></use></svg>
   </button>
   <div class="account-popover ds-card" id="workspace-account-menu" popover>
-    <label class="account-theme-row" id="workspace-view-control" hidden>
-      <span>Workspace view</span>
-      <select class="ds-input" id="workspace-view-mode">
-        <option value="manager">Manager</option>
-        <option value="advisor">Advisor</option>
-      </select>
-    </label>
     <div class="account-theme-row">
       <span><svg class="ds-icon" aria-hidden="true" focusable="false"><use href="./assets/renue-icons.svg#palette"></use></svg> Appearance</span>
       <label class="sidebar-theme-switch" title="Dark mode">
@@ -91,7 +84,15 @@
 </div>
 </div>
 </aside>
-<div class="workspace-content"><header class="workspace-topbar"><div><h1 id="workspace-view-title">Insurance</h1></div><button type="button" class="workspace-search ds-button" id="workspace-search-trigger" aria-haspopup="dialog" aria-controls="workspace-search-results" aria-keyshortcuts="Control+k Meta+k /"><svg class="ds-icon" aria-hidden="true" focusable="false"><use href="./assets/renue-icons.svg#search"></use></svg><span>Search workspace</span><kbd class="ds-key" id="workspace-search-key" aria-hidden="true">Ctrl K</kbd></button></header>
+<div class="workspace-content"><header class="workspace-topbar"><div><h1 id="workspace-view-title">Insurance</h1></div>
+    <label id="workspace-view-control" hidden>
+      <span>Workspace view</span>
+      <select class="ds-input" id="workspace-view-mode">
+        <option value="manager">Manager</option>
+        <option value="advisor">Advisor</option>
+      </select>
+    </label>
+<button type="button" class="workspace-search ds-button" id="workspace-search-trigger" aria-haspopup="dialog" aria-controls="workspace-search-results" aria-keyshortcuts="Control+k Meta+k /"><svg class="ds-icon" aria-hidden="true" focusable="false"><use href="./assets/renue-icons.svg#search"></use></svg><span>Search workspace</span><kbd class="ds-key" id="workspace-search-key" aria-hidden="true">Ctrl K</kbd></button></header>
 <section aria-label="Current clinic" class="clinic-context"><div class="clinic-selection"><span class="context-label"><svg class="ds-icon" aria-hidden="true" focusable="false"><use href="./assets/renue-icons.svg#clinic"></use></svg>Working clinic</span><fieldset class="flow-state-picker flow-state-picker-compact">
 <legend>Call location</legend>
 <label class="flow-state-option">
