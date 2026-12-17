@@ -66,6 +66,13 @@ const quickMessageTemplates = [
 
 const careResources = [
   {
+    title: "HIPAA Authorization to Release Health Information",
+    category: "Forms",
+    url: "./resources/forms/hipaa-authorization.pdf",
+    note: "Fillable New York State authorization form (OCA Form 960).",
+    format: "pdf"
+  },
+  {
     "title": "Getting Started at Renue Wellness | Ketamine & Spravato Treatment Options Explained",
     "category": "Education",
     "url": "https://www.youtube.com/watch?v=YBdIpGCcvr0",
