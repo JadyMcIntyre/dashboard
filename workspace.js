@@ -101,6 +101,7 @@ function isWorkspaceViewAvailable(view) {
 
 function applyWorkspaceViewMode(mode) {
   workspaceShell.dataset.mode = mode;
+  document.dispatchEvent(new Event("workspace-mode-change"));
   workspaceViewMode.value = mode;
   if (mode === "manager") workspaceNav.prepend(workspaceManagementNav);
   else workspaceNav.append(workspaceManagementNav);

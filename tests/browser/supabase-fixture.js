@@ -74,6 +74,7 @@
           insert(values) { insert = values; return query; },
           eq(key, value) { filters.set(key, value); return query; },
           order: () => query,
+          not: () => query,
           is(key, value) { filters.set(key, value); return query; }, in: () => query, neq: () => query, or: () => query,
           async upsert(shifts) {
             if (table !== 'advisor_weekly_hours') return response;

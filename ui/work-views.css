@@ -415,3 +415,13 @@
   .advisor-hours-bulk-times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .advisor-hours-bulk [data-apply-bulk-hours] { grid-column: 1 / -1; }
 }
+
+.workspace-shell[data-mode="manager"] [data-personal-templates="message"] {
+  display: none;
+}
+
+.shared-message-list li small {
+  display: block;
+  margin-top: var(--ds-1);
+  color: var(--ds-muted);
+}

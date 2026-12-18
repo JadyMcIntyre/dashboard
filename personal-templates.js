@@ -33,6 +33,9 @@ function starterTemplates() {
       tag: item.category || (item.locationId ? "Clinic callback" : isAppointmentConfirmationTemplate(item) ? "Appointments" : "Follow-up"),
       default_message_key: item.key, note: item.note, ...sharedMessageOverrides.get(item.key)
     })),
+    ...[...sharedMessageOverrides].filter(([key]) => key.startsWith("shared-")).map(([key, message]) => ({
+      kind: "message", tag: "Follow-up", default_message_key: key, ...message
+    })),
     ...voicemailScripts.map((item) => ({
       kind: "voicemail", title: item.title, body: item.body.replace(/\bKaylin\b/g, "@me"),
       clinic_id: null, tag: null,
@@ -537,6 +540,19 @@ function createTemplateCommunity(client, manageSharedTemplate) {
   let owner = null;
   let revision = 0;
   let activeLibrary = null;
+  const tab = document.querySelector('[data-template-tab="community"]');
+  const heading = pane.querySelector("h3");
+  const description = pane.querySelector(".template-card-heading p");
+
+  function updateView() {
+    const manager = workspaceShell.dataset.mode === "manager";
+    tab.textContent = manager ? "Advisor contributions" : "Community";
+    heading.textContent = manager ? "Advisor contributions" : "Template library";
+    description.textContent = manager ? "Browse templates shared by staff." : "Find company defaults and templates shared by Renue staff.";
+    if (!pane.hidden) void refresh();
+  }
+
+  document.addEventListener("workspace-mode-change", updateView);
 
   async function refresh() {
     const request = ++revision;
@@ -562,10 +578,13 @@ function createTemplateCommunity(client, manageSharedTemplate) {
       const sharedTemplates = shared.data
         .filter((row) => !retiredStarterKeys.has(row.default_message_key))
         .map((row) => ({ ...row, default_message_key: null }));
-      const libraries = new Map([["company", { name: "Company default", templates: [...starters] }]]);
-      const mine = sharedTemplates.filter((template) => template.user_id === owner);
+      const manager = workspaceShell.dataset.mode === "manager";
+      const libraries = new Map();
+      if (!manager) libraries.set("company", { name: "Company default", templates: [...starters] });
+      const mine = sharedTemplates.filter((template) => template.user_id === owner && (!manager || !template.company_template));
       if (mine.length) libraries.set("mine", { name: "Shared by me", templates: mine });
       for (const template of sharedTemplates) {
+        if (manager && template.company_template) continue;
         if (template.user_id === owner && !template.company_template) continue;
         const key = template.company_template ? "company" : template.user_id;
         if (!libraries.has(key)) libraries.set(key, { name: template.shared_by || "Renue staff", templates: [] });
@@ -575,7 +594,7 @@ function createTemplateCommunity(client, manageSharedTemplate) {
 
       const renderLibrary = (focus = false) => {
         list.replaceChildren();
-        status.textContent = "";
+        status.textContent = libraries.size ? "" : "No staff contributions to show.";
         if (!activeLibrary) {
           const grid = document.createElement("div");
           grid.className = "community-library-grid";
@@ -690,7 +709,9 @@ function createTemplateCommunity(client, manageSharedTemplate) {
     }
   }
 
-  document.addEventListener("shared-templates-updated", () => { if (!pane.hidden) void refresh(); });
+  for (const event of ["shared-templates-updated", "shared-messages-updated"]) {
+    document.addEventListener(event, () => { if (!pane.hidden) void refresh(); });
+  }
   filter.addEventListener("change", refresh);
   refreshButton.addEventListener("click", refresh);
   document.querySelectorAll("[data-template-tab]").forEach((tab) => {

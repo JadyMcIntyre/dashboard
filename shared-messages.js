@@ -7,6 +7,8 @@ function createSharedMessageEditor(client) {
   const preview = form.querySelector(".shared-message-preview");
   const status = form.querySelector("[role=status]");
   const save = form.querySelector('[type="submit"]');
+  const create = panel.querySelector("[data-new-shared-message]");
+  const availability = panel.querySelector("[data-shared-message-availability]");
   const cancel = form.querySelector("[data-cancel-shared-message]");
   const columns = "message_key,title,body,clinic_id,revision";
   let catalog = null;
@@ -14,19 +16,27 @@ function createSharedMessageEditor(client) {
   let selectedKey;
 
   function refresh() {
-    panel.hidden = !catalog || !["manager", "owner"].includes(role);
-    if (panel.hidden) return;
+    panel.hidden = !["manager", "owner"].includes(role);
+    availability.hidden = Boolean(catalog);
+    create.disabled = !catalog;
+    list.hidden = !catalog;
+    if (panel.hidden || !catalog) return;
     list.replaceChildren(...starterTemplates().filter(row => row.kind === "message").map(row => {
       const item = document.createElement("li");
-      const title = document.createElement("span");
+      const label = document.createElement("div");
+      const title = document.createElement("strong");
       title.textContent = row.title;
+      const scope = document.createElement("small");
+      scope.textContent = clinicLocations[row.clinic_id]?.name || "All clinics";
+      label.append(title, scope);
       const edit = document.createElement("button");
       edit.className = "ds-button";
       edit.type = "button";
       edit.textContent = "Edit";
       edit.setAttribute("aria-label", "Edit shared message: " + row.title);
       edit.addEventListener("click", () => openEditor(row));
-      item.append(title, edit);
+      edit.dataset.messageKey = row.default_message_key;
+      item.append(label, edit);
       return item;
     }));
   }
@@ -37,19 +47,21 @@ function createSharedMessageEditor(client) {
       .replace(/(?<![\w@.+-])@appointment(?![\w@-])/gi, "Tuesday at 2:00 PM");
   }
 
-  function openEditor(row) {
+  function openEditor(row = null) {
     if (save.disabled) return;
-    selectedKey = row.default_message_key;
-    title.value = row.title;
+    selectedKey = row?.default_message_key || "shared-" + crypto.randomUUID();
+    dialog.querySelector("h3").textContent = row ? "Edit shared message" : "New shared message";
+    title.value = row?.title || "";
     clinic.replaceChildren(new Option("All clinics", ""), ...Object.entries(clinicLocations)
       .map(([id, location]) => new Option(location.name, id)));
-    clinic.value = row.clinic_id || "";
-    body.value = row.body;
+    clinic.value = row?.clinic_id || "";
+    body.value = row?.body || "";
     status.textContent = "";
     renderPreview();
     dialog.showModal();
   }
 
+  create.addEventListener("click", () => openEditor());
   form.addEventListener("input", renderPreview);
   cancel.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", event => {
@@ -88,7 +100,7 @@ function createSharedMessageEditor(client) {
       sharedMessageOverrides.set(key, changes);
       dialog.close();
       refresh();
-      list.querySelectorAll("button")[messageTemplates.findIndex(message => message.key === key)]?.focus();
+      list.querySelector(`[data-message-key="${CSS.escape(key)}"]`)?.focus();
       document.dispatchEvent(new Event("shared-messages-updated"));
       showToast("Shared message saved.");
     } catch {

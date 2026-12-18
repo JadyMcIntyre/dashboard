@@ -618,3 +618,23 @@ test('bulk advisor hours can be mixed with individual days before saving', async
   await expect(row).toContainText('9:00 AM');
   await expect(row).toContainText('7:00 AM');
 });
+
+test('manager template management creates shared messages and separates advisor contributions', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'templates-title');
+  await expect(page.getByRole('heading', { name: 'My messages' })).toBeHidden();
+  await page.getByRole('button', { name: 'New shared message' }).click();
+  const editor = page.getByRole('dialog', { name: 'New shared message' });
+  await editor.getByLabel('Title').fill('Shared intake follow-up');
+  await editor.getByLabel('Message', { exact: true }).fill('Hi @patient, thank you for calling.');
+  await editor.getByRole('button', { name: 'Save shared message' }).click();
+  await expect(page.getByRole('button', { name: 'Edit shared message: Shared intake follow-up' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Advisor contributions' }).click();
+  await expect(page.getByText('No staff contributions to show.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Company default/ })).toHaveCount(0);
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.getByRole('button', { name: 'Community' })).toBeVisible();
+  await page.getByRole('button', { name: /Company default/ }).click();
+  await expect(page.locator('#community-template-list').getByText('Shared intake follow-up', { exact: true })).toBeVisible();
+});
