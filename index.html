@@ -294,6 +294,21 @@
 <h3 id="advisor-hours-editor-title">Edit advisor hours</h3>
 <p class="view-description">Switch off any day the advisor is off. An end time before the start time ends the next day.</p>
 <form>
+<details class="advisor-hours-bulk">
+<summary>Apply hours to multiple days</summary>
+<fieldset aria-label="Bulk hours">
+<div class="advisor-hours-bulk-days">
+<div data-bulk-days></div>
+<button class="ds-button" type="button" data-select-weekdays>Select weekdays</button>
+</div>
+<div class="advisor-hours-bulk-times">
+<label class="ds-field">Bulk start<input class="ds-input" type="time" name="bulk-start"/></label>
+<label class="ds-field">Bulk end<input class="ds-input" type="time" name="bulk-end"/></label>
+<button class="ds-button" type="button" data-apply-bulk-hours>Apply to selected days</button>
+</div>
+<p class="advisor-hours-status" data-bulk-status role="status"></p>
+</fieldset>
+</details>
 <fieldset aria-label="Weekly shifts"></fieldset>
 <p class="advisor-hours-status" role="status"></p>
 <div class="template-toolbar"><button class="button ds-button" data-variant="primary" type="submit">Save hours</button><button class="button-secondary ds-button" type="button" data-advisor-hours-cancel>Cancel</button></div>

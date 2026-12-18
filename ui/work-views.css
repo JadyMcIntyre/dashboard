@@ -320,3 +320,38 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.advisor-hours-bulk {
+  margin-bottom: var(--ds-4);
+  padding: var(--ds-3);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+}
+
+.advisor-hours-bulk summary { cursor: pointer; font-weight: 600; }
+
+.advisor-hours-bulk fieldset {
+  display: grid;
+  gap: var(--ds-3);
+  margin-top: var(--ds-3);
+}
+
+.advisor-hours-bulk-days,
+.advisor-hours-bulk-times,
+.advisor-hours-bulk [data-bulk-days] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ds-2);
+}
+
+.advisor-hours-bulk-days label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-1);
+  padding: var(--ds-2);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-raised);
+}
+
+.advisor-hours-bulk [role="status"]:empty { display: none; }

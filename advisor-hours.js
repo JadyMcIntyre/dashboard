@@ -10,8 +10,11 @@ function createAdvisorHours(client) {
   const body = table.tBodies[0];
   const dialog = panel.querySelector("dialog");
   const form = dialog.querySelector("form");
-  const fields = form.querySelector("fieldset");
-  const formStatus = form.querySelector("[role=status]");
+  const fields = form.querySelector('[aria-label="Weekly shifts"]');
+  const bulk = form.querySelector(".advisor-hours-bulk");
+  const bulkFields = bulk.querySelector("fieldset");
+  const bulkStatus = bulk.querySelector("[data-bulk-status]");
+  const formStatus = form.querySelector(":scope > [role=status]");
   const addAdvisor = panel.querySelector("[data-add-advisor]");
   const accountDialog = panel.querySelector("#advisor-account-dialog");
   const accountForm = accountDialog.querySelector("form");
@@ -26,6 +29,40 @@ function createAdvisorHours(client) {
   let editing = null;
   let rosterTarget = null;
   let accessRevision = 0;
+
+  const bulkDays = [1, 2, 3, 4, 5, 6, 0].map(weekday => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = weekday;
+    input.setAttribute("aria-label", weekdays[weekday]);
+    label.append(input, weekdays[weekday].slice(0, 3));
+    bulk.querySelector("[data-bulk-days]").append(label);
+    return input;
+  });
+
+  bulk.querySelector("[data-select-weekdays]").addEventListener("click", () => {
+    for (const day of bulkDays) day.checked = Number(day.value) >= 1 && Number(day.value) <= 5;
+  });
+
+  bulk.querySelector("[data-apply-bulk-hours]").addEventListener("click", () => {
+    const days = bulkDays.filter(day => day.checked);
+    const start = form.elements["bulk-start"].value;
+    const end = form.elements["bulk-end"].value;
+    if (!days.length || !start || !end || start === end) {
+      bulkStatus.textContent = "Select days and enter different start and end times.";
+      return;
+    }
+
+    for (const { value: weekday } of days) {
+      const working = form.elements[`working-${weekday}`];
+      working.checked = true;
+      working.dispatchEvent(new Event("change"));
+      form.elements[`starts_at-${weekday}`].value = start;
+      form.elements[`ends_at-${weekday}`].value = end;
+    }
+    bulkStatus.textContent = `Applied to ${days.map(day => weekdays[day.value]).join(", ")}. Save hours to keep these changes.`;
+  });
 
   function setAssigning(assigning) {
     accountEmail.readOnly = assigning;
@@ -54,6 +91,9 @@ function createAdvisorHours(client) {
 
   function edit(advisor) {
     editing = advisor;
+    form.reset();
+    bulk.open = false;
+    bulkStatus.textContent = "";
     formStatus.textContent = "";
     dialog.querySelector("h3").textContent = `Edit ${advisor.name}’s hours`;
     fields.replaceChildren(...weekdays.map((day, weekday) => {
@@ -258,7 +298,7 @@ function createAdvisorHours(client) {
       return;
     }
     const account = userId;
-    fields.disabled = true;
+    fields.disabled = bulkFields.disabled = true;
     form.querySelectorAll("button").forEach((button) => { button.disabled = true; });
     formStatus.textContent = "Saving hours…";
     try {
@@ -271,7 +311,7 @@ function createAdvisorHours(client) {
       if (account === userId) formStatus.textContent = "Could not save the schedule. Try again.";
     } finally {
       if (account === userId) {
-        fields.disabled = false;
+        fields.disabled = bulkFields.disabled = false;
         form.querySelectorAll("button").forEach((button) => { button.disabled = false; });
       }
     }
@@ -286,7 +326,7 @@ function createAdvisorHours(client) {
     canEdit = role === "manager" || role === "owner";
     editing = null;
     dialog.close();
-    fields.disabled = false;
+    fields.disabled = bulkFields.disabled = false;
     form.querySelectorAll("button").forEach((button) => { button.disabled = false; });
     render([]);
     status.textContent = "";

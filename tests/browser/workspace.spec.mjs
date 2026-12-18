@@ -596,3 +596,25 @@ test('a manager can preview and save a shared default message for advisor search
   await page.getByRole('option', { name: /Shared scheduling follow-up.*Chelsea/ }).click();
   await expect(page.getByRole('article', { name: 'Selected message' })).toContainText('Shared scheduling follow-up');
 });
+
+test('bulk advisor hours can be mixed with individual days before saving', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'advisor-hours-title');
+  await page.getByRole('button', { name: 'Edit hours for Morgan' }).click();
+  const dialog = page.getByRole('dialog', { name: /Edit Morgan/ });
+  await dialog.getByText('Apply hours to multiple days').click();
+  await dialog.getByRole('button', { name: 'Select weekdays' }).click();
+  await dialog.getByLabel('Bulk start').fill('09:00');
+  await dialog.getByLabel('Bulk end').fill('17:00');
+  await dialog.getByRole('button', { name: 'Apply to selected days' }).click();
+  await expect(dialog.getByRole('switch', { name: 'Thursday working' })).toBeChecked();
+  await expect(dialog.getByLabel('Thursday start')).toHaveValue('09:00');
+  await expect(dialog.getByRole('switch', { name: 'Saturday working' })).not.toBeChecked();
+  await dialog.getByLabel('Friday start').fill('07:00');
+  await dialog.getByLabel('Friday end').fill('15:00');
+  await dialog.getByRole('button', { name: 'Save hours' }).click();
+  await expect(dialog).toBeHidden();
+  const row = page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Morgan' }) });
+  await expect(row).toContainText('9:00 AM');
+  await expect(row).toContainText('7:00 AM');
+});
