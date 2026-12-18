@@ -325,10 +325,32 @@
   margin-bottom: var(--ds-4);
   padding: var(--ds-3);
   border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius);
+  border-radius: var(--ds-radius-panel);
+  background: var(--ds-raised);
 }
 
-.advisor-hours-bulk summary { cursor: pointer; font-weight: 600; }
+.advisor-hours-bulk summary {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-2);
+  cursor: pointer;
+  list-style: none;
+  font-weight: 650;
+}
+
+.advisor-hours-bulk summary::-webkit-details-marker { display: none; }
+
+.advisor-hours-bulk summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-inline: 3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.advisor-hours-bulk[open] summary::before { transform: rotate(45deg); }
 
 .advisor-hours-bulk fieldset {
   display: grid;
@@ -336,22 +358,60 @@
   margin-top: var(--ds-3);
 }
 
-.advisor-hours-bulk-days,
-.advisor-hours-bulk-times,
-.advisor-hours-bulk [data-bulk-days] {
+.advisor-hours-bulk-heading {
   display: flex;
   flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--ds-body);
+  font-size: var(--ds-type-small);
+  font-weight: 550;
+}
+
+.advisor-hours-bulk [data-bulk-days] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--ds-1);
+}
+
+.advisor-hours-bulk-days label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--ds-control);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface);
+  color: var(--ds-body);
+  font-size: var(--ds-type-small);
+  cursor: pointer;
+}
+
+.advisor-hours-bulk-days label:has(:checked) {
+  background: var(--ds-selected);
+  color: var(--ds-text);
+  border-color: var(--ds-focus);
+  font-weight: 700;
+}
+
+.advisor-hours-bulk-days label:has(:focus-visible) {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.advisor-hours-bulk-times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
   align-items: end;
   gap: var(--ds-2);
 }
 
-.advisor-hours-bulk-days label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-1);
-  padding: var(--ds-2);
-  border-radius: var(--ds-radius-sm);
-  background: var(--ds-raised);
-}
+.advisor-hours-bulk [data-apply-bulk-hours] { min-height: var(--ds-control); }
 
+.advisor-hours-bulk [role="status"] { margin: 0; font-size: var(--ds-type-small); }
 .advisor-hours-bulk [role="status"]:empty { display: none; }
+
+@media (max-width: 440px) {
+  .advisor-hours-bulk-times { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .advisor-hours-bulk [data-apply-bulk-hours] { grid-column: 1 / -1; }
+}

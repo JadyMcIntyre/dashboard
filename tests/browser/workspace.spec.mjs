@@ -604,9 +604,9 @@ test('bulk advisor hours can be mixed with individual days before saving', async
   const dialog = page.getByRole('dialog', { name: /Edit Morgan/ });
   await dialog.getByText('Apply hours to multiple days').click();
   await dialog.getByRole('button', { name: 'Select weekdays' }).click();
-  await dialog.getByLabel('Bulk start').fill('09:00');
-  await dialog.getByLabel('Bulk end').fill('17:00');
-  await dialog.getByRole('button', { name: 'Apply to selected days' }).click();
+  await dialog.getByLabel('Start time', { exact: true }).fill('09:00');
+  await dialog.getByLabel('End time', { exact: true }).fill('17:00');
+  await dialog.getByRole('button', { name: 'Apply hours', exact: true }).click();
   await expect(dialog.getByRole('switch', { name: 'Thursday working' })).toBeChecked();
   await expect(dialog.getByLabel('Thursday start')).toHaveValue('09:00');
   await expect(dialog.getByRole('switch', { name: 'Saturday working' })).not.toBeChecked();

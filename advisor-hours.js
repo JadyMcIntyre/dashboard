@@ -35,13 +35,17 @@ function createAdvisorHours(client) {
     const input = document.createElement("input");
     input.type = "checkbox";
     input.value = weekday;
+    input.className = "visually-hidden";
     input.setAttribute("aria-label", weekdays[weekday]);
     label.append(input, weekdays[weekday].slice(0, 3));
     bulk.querySelector("[data-bulk-days]").append(label);
     return input;
   });
 
+  bulkFields.addEventListener("input", () => { bulkStatus.textContent = ""; });
+
   bulk.querySelector("[data-select-weekdays]").addEventListener("click", () => {
+    bulkStatus.textContent = "";
     for (const day of bulkDays) day.checked = Number(day.value) >= 1 && Number(day.value) <= 5;
   });
 
@@ -61,7 +65,7 @@ function createAdvisorHours(client) {
       form.elements[`starts_at-${weekday}`].value = start;
       form.elements[`ends_at-${weekday}`].value = end;
     }
-    bulkStatus.textContent = `Applied to ${days.map(day => weekdays[day.value]).join(", ")}. Save hours to keep these changes.`;
+    bulkStatus.textContent = `Applied to ${days.length} ${days.length === 1 ? "day" : "days"} in this draft.`;
   });
 
   function setAssigning(assigning) {
