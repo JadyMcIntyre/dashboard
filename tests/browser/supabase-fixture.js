@@ -5,6 +5,7 @@
     staff_profiles: { display_name: 'Alex', role: window.fixtureStaffRole || 'advisor' },
     company_email_contacts: [{ id: 1, label: 'Intake support', email: 'intake@example.test' }],
     advisor_invitations: [],
+    dashboard_shared_messages: [],
     dashboard_resources: window.fixtureDashboardResources || [],
     dashboard_insurance_rules: window.fixtureInsuranceRules || [],
     staff_accounts: [
@@ -85,13 +86,18 @@
             return { error: null };
           },
           async maybeSingle() {
+            if (table === 'dashboard_shared_messages' && insert) {
+              const row = { revision: 0, ...insert };
+              data[table].push(row);
+              return { data: { ...row }, error: null };
+            }
             if (table === 'dashboard_resources' && insert) {
               const id = Math.max(0, ...data[table].map(row => row.id)) + 1;
               const row = { id, revision: 0, archived: false, ...insert };
               data[table].push(row);
               return { data: { ...row }, error: null };
             }
-            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources', 'dashboard_insurance_rules'].includes(table) || !changes) return response;
+            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources', 'dashboard_insurance_rules', 'dashboard_shared_messages'].includes(table) || !changes) return response;
             const row = data[table].find(clinic =>
               [...filters].every(([key, value]) => key === 'schedule' ? JSON.stringify(clinic[key]) === value : clinic[key] === value)
             );

@@ -23,13 +23,15 @@ function refreshTemplatePreviews() {
 document.addEventListener("workspace-clinic-change", refreshTemplatePreviews);
 document.addEventListener("workspace-data-ready", refreshTemplatePreviews);
 
+const sharedMessageOverrides = new Map();
+
 function starterTemplates() {
   return [
     ...messageTemplates.map((item) => ({
       kind: "message", title: item.subtitle, body: item.body,
       clinic_id: item.locationId || null,
       tag: item.category || (item.locationId ? "Clinic callback" : isAppointmentConfirmationTemplate(item) ? "Appointments" : "Follow-up"),
-      default_message_key: item.key, note: item.note
+      default_message_key: item.key, note: item.note, ...sharedMessageOverrides.get(item.key)
     })),
     ...voicemailScripts.map((item) => ({
       kind: "voicemail", title: item.title, body: item.body.replace(/\bKaylin\b/g, "@me"),
@@ -337,6 +339,7 @@ function createPersonalTemplateEditors(client) {
         : `${removed} templates removed. ${targets.length - removed} could not be removed. Try again.`;
     });
     document.addEventListener("personal-library-updated", refresh);
+    if (kind === "message") document.addEventListener("shared-messages-updated", refresh);
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
       if (!fields.disabled) resetForm();

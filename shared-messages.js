@@ -1,0 +1,124 @@
+function createSharedMessageEditor(client) {
+  const panel = document.querySelector("#shared-messages");
+  const list = panel.querySelector("ul");
+  const dialog = panel.querySelector("dialog");
+  const form = dialog.querySelector("form");
+  const { title, clinic, body } = form.elements;
+  const preview = form.querySelector(".shared-message-preview");
+  const status = form.querySelector("[role=status]");
+  const save = form.querySelector('[type="submit"]');
+  const cancel = form.querySelector("[data-cancel-shared-message]");
+  const columns = "message_key,title,body,clinic_id,revision";
+  let catalog = null;
+  let role = null;
+  let selectedKey;
+
+  function refresh() {
+    panel.hidden = !catalog || !["manager", "owner"].includes(role);
+    if (panel.hidden) return;
+    list.replaceChildren(...starterTemplates().filter(row => row.kind === "message").map(row => {
+      const item = document.createElement("li");
+      const title = document.createElement("span");
+      title.textContent = row.title;
+      const edit = document.createElement("button");
+      edit.className = "ds-button";
+      edit.type = "button";
+      edit.textContent = "Edit";
+      edit.setAttribute("aria-label", "Edit shared message: " + row.title);
+      edit.addEventListener("click", () => openEditor(row));
+      item.append(title, edit);
+      return item;
+    }));
+  }
+
+  function renderPreview() {
+    preview.textContent = messagePreviewText(body.value, clinic.value || selectedLocationId)
+      .replace(/(?<![\w@.+-])@patient(?![\w@-])/gi, "Sam")
+      .replace(/(?<![\w@.+-])@appointment(?![\w@-])/gi, "Tuesday at 2:00 PM");
+  }
+
+  function openEditor(row) {
+    if (save.disabled) return;
+    selectedKey = row.default_message_key;
+    title.value = row.title;
+    clinic.replaceChildren(new Option("All clinics", ""), ...Object.entries(clinicLocations)
+      .map(([id, location]) => new Option(location.name, id)));
+    clinic.value = row.clinic_id || "";
+    body.value = row.body;
+    status.textContent = "";
+    renderPreview();
+    dialog.showModal();
+  }
+
+  form.addEventListener("input", renderPreview);
+  cancel.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("cancel", event => {
+    if (save.disabled) event.preventDefault();
+  });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (panel.hidden || save.disabled) return;
+    const changes = { title: title.value.trim(), body: body.value.trim(), clinic_id: clinic.value || null };
+    if (!changes.title || !changes.body) {
+      status.textContent = "Enter a title and message.";
+      return;
+    }
+
+    const currentCatalog = catalog;
+    const key = selectedKey;
+    const original = catalog.get(key);
+    save.disabled = cancel.disabled = true;
+    status.textContent = "Saving…";
+    try {
+      const table = client.from("dashboard_shared_messages");
+      const query = original
+        ? table.update({ ...changes, revision: original.revision + 1 })
+          .eq("message_key", key).eq("revision", original.revision)
+        : table.insert({ message_key: key, ...changes });
+      const { data, error } = await query.select(columns).maybeSingle();
+      if (catalog !== currentCatalog) return;
+      if (error || !data) {
+        status.textContent = !data && (!error || error.code === "23505")
+          ? "This message changed. Reload the dashboard and try again."
+          : "Could not save the message. Try again.";
+        return;
+      }
+      catalog.set(key, data);
+      sharedMessageOverrides.set(key, changes);
+      dialog.close();
+      refresh();
+      list.querySelectorAll("button")[messageTemplates.findIndex(message => message.key === key)]?.focus();
+      document.dispatchEvent(new Event("shared-messages-updated"));
+      showToast("Shared message saved.");
+    } catch {
+      if (dialog.open) status.textContent = "Could not save the message. Try again.";
+    } finally {
+      save.disabled = cancel.disabled = false;
+    }
+  });
+
+  return {
+    async fetchCatalog() {
+      try {
+        const { data, error } = await client.from("dashboard_shared_messages").select(columns);
+        return error ? null : data;
+      } catch {
+        return null;
+      }
+    },
+    setCatalog(rows) {
+      catalog = rows && new Map(rows.map(row => [row.message_key, row]));
+      sharedMessageOverrides.clear();
+      for (const [key, row] of catalog || []) {
+        sharedMessageOverrides.set(key, { title: row.title, body: row.body, clinic_id: row.clinic_id });
+      }
+      refresh();
+    },
+    setRole(nextRole) {
+      role = nextRole;
+      refresh();
+      if (panel.hidden && dialog.open) dialog.close();
+    }
+  };
+}

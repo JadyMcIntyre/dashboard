@@ -188,6 +188,26 @@
 <button class="button-secondary ds-segment" type="button" data-template-tab="community" aria-pressed="false">Community</button>
 </div>
 <div data-template-pane="message">
+<section class="template-card ds-card shared-messages" id="shared-messages" hidden>
+  <div class="template-card-heading"><div><h3>Shared default messages</h3><p>Changes apply to staff using the default message.</p></div></div>
+  <ul class="shared-message-list"></ul>
+  <dialog class="ds-dialog template-dialog" id="shared-message-editor" aria-labelledby="shared-message-editor-title">
+    <h3 id="shared-message-editor-title">Edit shared message</h3>
+    <form>
+      <label class="ds-field">Title<input name="title" class="ds-input" maxlength="200" required/></label>
+      <label class="ds-field">Clinic<select name="clinic" class="ds-input"></select></label>
+      <label class="ds-field">Message<textarea name="body" class="ds-input" rows="6" maxlength="10000" required></textarea></label>
+      <p class="view-description">Use @patient, @me, @appointment, or @clinic number where needed.</p>
+      <div><h4>Preview</h4><p class="shared-message-preview"></p></div>
+      <p role="status"></p>
+      <div class="template-toolbar">
+        <button class="ds-button" data-variant="primary" type="submit">Save shared message</button>
+        <button class="ds-button" type="button" data-cancel-shared-message>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+</section>
+
 <div class="personal-templates template-card ds-card" data-personal-templates="message">
 <div class="template-card-heading"><div><h3>My messages</h3><p>Templates saved to your library.</p></div>
 <div class="template-toolbar"><button class="button-secondary ds-icon-button template-icon-button" type="button" data-refresh-templates aria-label="Refresh templates" title="Refresh templates"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M6 8a7 7 0 0 1 11.8-1.7L20 9M4 15l2.2 2.7A7 7 0 0 0 18 16"/></svg></button>
@@ -482,4 +502,4 @@
 </div>
 </form>
 </div>
-</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=manage-clinic-data"></script><script src="./clinic-hours.js?v=1"></script><script src="./app.js?v=hipaa-form"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=1"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=manage-users"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=workspace-components"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=manage-users"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./staff-access.js?v=staff-directory"></script></body></html>
+</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=manage-clinic-data"></script><script src="./clinic-hours.js?v=1"></script><script src="./app.js?v=hipaa-form"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=1"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=manage-users"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=workspace-components"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=manage-users"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js"></script><script src="./staff-access.js?v=staff-directory"></script></body></html>

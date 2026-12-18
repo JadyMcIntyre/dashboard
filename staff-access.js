@@ -82,6 +82,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
   const setClinicHoursEditor = createClinicHoursEditor(client);
   const resourceEditor = createResourceEditor(client);
   const insuranceEditor = createInsuranceEditor(client);
+  const sharedMessages = createSharedMessageEditor(client);
   let clinicDirectory = null;
   const templateEditors = createPersonalTemplateEditors(client);
   const setCommunityOwner = createTemplateCommunity(client, templateEditors.manageSharedTemplate);
@@ -99,6 +100,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     setClinicHoursEditor(viewRole);
     resourceEditor.setRole(viewRole);
     insuranceEditor.setRole(viewRole);
+    sharedMessages.setRole(viewRole);
     setStaffDirectory(viewRole, visibleUserId);
     setAdvisorInvitations(mode === "manager");
     applyWorkspaceViewMode(mode);
@@ -155,8 +157,8 @@ if (!window.supabase || !window.renueSupabaseConfig) {
       return;
     }
 
-    const [directory, pricing, schedules, resourceCatalog, insuranceCatalog] = await Promise.all([
-      fetchContactDirectory(client), fetchIvkPricing(client), fetchClinicSchedules(client), resourceEditor.fetchCatalog(), insuranceEditor.fetchCatalog()
+    const [directory, pricing, schedules, resourceCatalog, insuranceCatalog, sharedMessageCatalog] = await Promise.all([
+      fetchContactDirectory(client), fetchIvkPricing(client), fetchClinicSchedules(client), resourceEditor.fetchCatalog(), insuranceEditor.fetchCatalog(), sharedMessages.fetchCatalog()
     ]);
     if (currentRevision !== revision) return;
     await workspaceInitialisation;
@@ -165,6 +167,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     resourceEditor.setCatalog(resourceCatalog);
     insuranceEditor.setCatalog(insuranceCatalog);
     applyContactDirectory(directory);
+    sharedMessages.setCatalog(sharedMessageCatalog);
 
     const role = data.role.charAt(0).toUpperCase() + data.role.slice(1);
     visibleUserId = session.user.id;
@@ -178,6 +181,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     setClinicHoursEditor(data.role, schedules);
     resourceEditor.setRole(data.role);
     insuranceEditor.setRole(data.role);
+    sharedMessages.setRole(data.role);
     managerRole = ["manager", "owner"].includes(data.role) ? data.role : null;
     workspaceViewControl.hidden = !managerRole;
     setStaffDirectory(data.role, visibleUserId);
@@ -243,6 +247,8 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     resourceEditor.setCatalog(null);
     insuranceEditor.setRole(null);
     insuranceEditor.setCatalog(null);
+    sharedMessages.setRole(null);
+    sharedMessages.setCatalog(null);
     clinicDirectory = null;
     closeAppointmentModal(null);
     workspace.hidden = true;

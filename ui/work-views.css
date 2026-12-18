@@ -284,3 +284,39 @@
 }
 
 #insurance-management-actions:not([hidden]) { margin-bottom: var(--ds-3); }
+
+.shared-messages { margin-bottom: var(--ds-4); }
+
+.shared-message-list {
+  display: grid;
+  gap: var(--ds-2);
+  padding: 0;
+  list-style: none;
+}
+
+.shared-message-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-3);
+  padding-block: var(--ds-2);
+  border-bottom: 1px solid var(--ds-border);
+}
+
+#shared-message-editor {
+  width: min(620px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+#shared-message-editor form { display: grid; gap: var(--ds-4); }
+#shared-message-editor select { min-height: 42px; }
+#shared-message-editor [role="status"]:empty { display: none; }
+
+.shared-message-preview {
+  padding: var(--ds-3);
+  border-radius: var(--ds-radius);
+  background: var(--ds-raised);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

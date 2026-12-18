@@ -577,3 +577,22 @@ test('managers can move New York insurers between scheduling rules and search th
   await expect(page.getByRole('button', { name: 'Edit insurance rules' })).toBeHidden();
   await expect(page.locator('.insurance-table tbody td').last()).toContainText('New Example Plan');
 });
+
+test('a manager can preview and save a shared default message for advisor search', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'templates-title');
+  await page.getByRole('button', { name: 'Edit shared message: Initial Follow-Up' }).click();
+  const editor = page.getByRole('dialog', { name: 'Edit shared message' });
+  await editor.getByLabel('Title').fill('Shared scheduling follow-up');
+  await editor.getByLabel('Clinic').selectOption('CHELSEA');
+  await editor.getByLabel('Message', { exact: true }).fill('Hi @patient, your appointment is @appointment.');
+  await expect(editor.locator('.shared-message-preview')).toHaveText('Hi Sam, your appointment is Tuesday at 2:00 PM.');
+  await editor.getByRole('button', { name: 'Save shared message' }).click();
+  await expect(editor).toBeHidden();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.getByRole('heading', { name: 'Shared default messages' })).toBeHidden();
+  await page.getByRole('button', { name: 'Search workspace' }).click();
+  await page.locator('#workspace-search').fill('Shared scheduling follow-up');
+  await page.getByRole('option', { name: /Shared scheduling follow-up.*Chelsea/ }).click();
+  await expect(page.getByRole('article', { name: 'Selected message' })).toContainText('Shared scheduling follow-up');
+});
