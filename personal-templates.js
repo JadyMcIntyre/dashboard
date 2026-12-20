@@ -24,6 +24,11 @@ document.addEventListener("workspace-clinic-change", refreshTemplatePreviews);
 document.addEventListener("workspace-data-ready", refreshTemplatePreviews);
 
 const sharedMessageOverrides = new Map();
+const sharedVoicemailOverrides = new Map();
+
+function voicemailTemplateKey(title) {
+  return "voicemail-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 85);
+}
 
 function starterTemplates() {
   return [
@@ -39,7 +44,10 @@ function starterTemplates() {
     ...voicemailScripts.map((item) => ({
       kind: "voicemail", title: item.title, body: item.body.replace(/\bKaylin\b/g, "@me"),
       clinic_id: null, tag: null,
-      default_message_key: "voicemail-" + item.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 85)
+      default_message_key: voicemailTemplateKey(item.title), ...sharedVoicemailOverrides.get(voicemailTemplateKey(item.title))
+    })),
+    ...[...sharedVoicemailOverrides].filter(([key]) => key.startsWith("shared-voicemail-")).map(([key, script]) => ({
+      kind: "voicemail", tag: null, default_message_key: key, ...script
     }))
   ];
 }
@@ -342,7 +350,7 @@ function createPersonalTemplateEditors(client) {
         : `${removed} templates removed. ${targets.length - removed} could not be removed. Try again.`;
     });
     document.addEventListener("personal-library-updated", refresh);
-    if (kind === "message") document.addEventListener("shared-messages-updated", refresh);
+    document.addEventListener(`shared-${kind}-updated`, refresh);
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
       if (!fields.disabled) resetForm();
@@ -709,7 +717,7 @@ function createTemplateCommunity(client, manageSharedTemplate) {
     }
   }
 
-  for (const event of ["shared-templates-updated", "shared-messages-updated"]) {
+  for (const event of ["shared-templates-updated", "shared-message-updated", "shared-voicemail-updated"]) {
     document.addEventListener(event, () => { if (!pane.hidden) void refresh(); });
   }
   filter.addEventListener("change", refresh);

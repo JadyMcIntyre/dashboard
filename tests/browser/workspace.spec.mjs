@@ -638,3 +638,24 @@ test('manager template management creates shared messages and separates advisor 
   await page.getByRole('button', { name: /Company default/ }).click();
   await expect(page.locator('#community-template-list').getByText('Shared intake follow-up', { exact: true })).toBeVisible();
 });
+
+test('shared voicemail scripts are editable in Manager view and searchable in Advisor view', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'templates-title');
+  await page.getByRole('button', { name: 'Voicemail scripts', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'My voicemail scripts' })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Edit shared voicemail script: Online Form' })).toBeVisible();
+  await page.getByRole('button', { name: 'New shared voicemail script' }).click();
+  const editor = page.getByRole('dialog', { name: 'New shared voicemail script' });
+  await editor.getByLabel('Title').fill('Shared callback script');
+  await editor.getByLabel('Script', { exact: true }).fill('This is @me from Renue Wellness.');
+  await expect(editor.locator('.shared-message-preview')).toHaveText('This is Alex from Renue Wellness.');
+  await editor.getByRole('button', { name: 'Save shared voicemail script' }).click();
+  await expect(editor).toBeHidden();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.getByRole('heading', { name: 'Shared default voicemail scripts' })).toBeHidden();
+  await page.getByRole('button', { name: 'Search workspace' }).click();
+  await page.locator('#workspace-search').fill('Shared callback script');
+  await page.getByRole('option', { name: /Shared callback script/ }).click();
+  await expect(page.getByRole('article', { name: 'Selected voicemail' })).toContainText('This is Alex from Renue Wellness.');
+});

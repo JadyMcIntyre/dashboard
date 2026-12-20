@@ -303,15 +303,15 @@
   border-bottom: 1px solid var(--ds-border);
 }
 
-#shared-message-editor {
+:is(#shared-message-editor, #shared-voicemail-editor) {
   width: min(620px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
 }
 
-#shared-message-editor form { display: grid; gap: var(--ds-4); }
-#shared-message-editor select { min-height: 42px; }
-#shared-message-editor [role="status"]:empty { display: none; }
+:is(#shared-message-editor, #shared-voicemail-editor) form { display: grid; gap: var(--ds-4); }
+:is(#shared-message-editor, #shared-voicemail-editor) select { min-height: 42px; }
+:is(#shared-message-editor, #shared-voicemail-editor) [role="status"]:empty { display: none; }
 
 .shared-message-preview {
   padding: var(--ds-3);
@@ -416,7 +416,7 @@
   .advisor-hours-bulk [data-apply-bulk-hours] { grid-column: 1 / -1; }
 }
 
-.workspace-shell[data-mode="manager"] [data-personal-templates="message"] {
+.workspace-shell[data-mode="manager"] [data-personal-templates] {
   display: none;
 }
 

@@ -1,5 +1,10 @@
-function createSharedMessageEditor(client) {
-  const panel = document.querySelector("#shared-messages");
+function createSharedTemplateEditor(client, kind) {
+  const isVoicemail = kind === "voicemail";
+  const panel = document.querySelector(isVoicemail ? "#shared-voicemails" : "#shared-messages");
+  const tableName = isVoicemail ? "dashboard_shared_voicemails" : "dashboard_shared_messages";
+  const overrides = isVoicemail ? sharedVoicemailOverrides : sharedMessageOverrides;
+  const labelText = isVoicemail ? "voicemail script" : "message";
+  const keyPrefix = isVoicemail ? "shared-voicemail-" : "shared-";
   const list = panel.querySelector("ul");
   const dialog = panel.querySelector("dialog");
   const form = dialog.querySelector("form");
@@ -21,7 +26,7 @@ function createSharedMessageEditor(client) {
     create.disabled = !catalog;
     list.hidden = !catalog;
     if (panel.hidden || !catalog) return;
-    list.replaceChildren(...starterTemplates().filter(row => row.kind === "message").map(row => {
+    list.replaceChildren(...starterTemplates().filter(row => row.kind === kind).map(row => {
       const item = document.createElement("li");
       const label = document.createElement("div");
       const title = document.createElement("strong");
@@ -33,7 +38,7 @@ function createSharedMessageEditor(client) {
       edit.className = "ds-button";
       edit.type = "button";
       edit.textContent = "Edit";
-      edit.setAttribute("aria-label", "Edit shared message: " + row.title);
+      edit.setAttribute("aria-label", `Edit shared ${labelText}: ${row.title}`);
       edit.addEventListener("click", () => openEditor(row));
       edit.dataset.messageKey = row.default_message_key;
       item.append(label, edit);
@@ -49,8 +54,8 @@ function createSharedMessageEditor(client) {
 
   function openEditor(row = null) {
     if (save.disabled) return;
-    selectedKey = row?.default_message_key || "shared-" + crypto.randomUUID();
-    dialog.querySelector("h3").textContent = row ? "Edit shared message" : "New shared message";
+    selectedKey = row?.default_message_key || keyPrefix + crypto.randomUUID();
+    dialog.querySelector("h3").textContent = `${row ? "Edit" : "New"} shared ${labelText}`;
     title.value = row?.title || "";
     clinic.replaceChildren(new Option("All clinics", ""), ...Object.entries(clinicLocations)
       .map(([id, location]) => new Option(location.name, id)));
@@ -73,7 +78,7 @@ function createSharedMessageEditor(client) {
     if (panel.hidden || save.disabled) return;
     const changes = { title: title.value.trim(), body: body.value.trim(), clinic_id: clinic.value || null };
     if (!changes.title || !changes.body) {
-      status.textContent = "Enter a title and message.";
+      status.textContent = `Enter a title and ${labelText}.`;
       return;
     }
 
@@ -83,7 +88,7 @@ function createSharedMessageEditor(client) {
     save.disabled = cancel.disabled = true;
     status.textContent = "Saving…";
     try {
-      const table = client.from("dashboard_shared_messages");
+      const table = client.from(tableName);
       const query = original
         ? table.update({ ...changes, revision: original.revision + 1 })
           .eq("message_key", key).eq("revision", original.revision)
@@ -92,19 +97,19 @@ function createSharedMessageEditor(client) {
       if (catalog !== currentCatalog) return;
       if (error || !data) {
         status.textContent = !data && (!error || error.code === "23505")
-          ? "This message changed. Reload the dashboard and try again."
-          : "Could not save the message. Try again.";
+          ? `This ${labelText} changed. Reload the dashboard and try again.`
+          : `Could not save the ${labelText}. Try again.`;
         return;
       }
       catalog.set(key, data);
-      sharedMessageOverrides.set(key, changes);
+      overrides.set(key, changes);
       dialog.close();
       refresh();
       list.querySelector(`[data-message-key="${CSS.escape(key)}"]`)?.focus();
-      document.dispatchEvent(new Event("shared-messages-updated"));
-      showToast("Shared message saved.");
+      document.dispatchEvent(new Event(`shared-${kind}-updated`));
+      showToast(isVoicemail ? "Shared voicemail script saved." : "Shared message saved.");
     } catch {
-      if (dialog.open) status.textContent = "Could not save the message. Try again.";
+      if (dialog.open) status.textContent = `Could not save the ${labelText}. Try again.`;
     } finally {
       save.disabled = cancel.disabled = false;
     }
@@ -113,7 +118,7 @@ function createSharedMessageEditor(client) {
   return {
     async fetchCatalog() {
       try {
-        const { data, error } = await client.from("dashboard_shared_messages").select(columns);
+        const { data, error } = await client.from(tableName).select(columns);
         return error ? null : data;
       } catch {
         return null;
@@ -121,9 +126,9 @@ function createSharedMessageEditor(client) {
     },
     setCatalog(rows) {
       catalog = rows && new Map(rows.map(row => [row.message_key, row]));
-      sharedMessageOverrides.clear();
+      overrides.clear();
       for (const [key, row] of catalog || []) {
-        sharedMessageOverrides.set(key, { title: row.title, body: row.body, clinic_id: row.clinic_id });
+        overrides.set(key, { title: row.title, body: row.body, clinic_id: row.clinic_id });
       }
       refresh();
     },
