@@ -32,7 +32,8 @@
     ].map(([clinic_id, standard_price, promotional_price, offer_price]) =>
       ({ clinic_id, treatment: 'ivk', standard_price, promotional_price, offer_price })),
     clinic_contacts: [['NY', 'New Hyde Park'], ['CHELSEA', 'Chelsea'], ['NJ', 'Paramus'], ['FL', 'Crestview']]
-      .map(([clinic_id, name], index) => ({ clinic_id, name, address: '100 Example Avenue, ' + name, phone: '212-555-010' + (index + 2) }))
+      .map(([clinic_id, name], index) => ({ clinic_id, name, state: clinic_id === 'CHELSEA' ? 'NY' : clinic_id,
+        time_zone: clinic_id === 'FL' ? 'America/Chicago' : 'America/New_York', address: '100 Example Avenue, ' + name, phone: '212-555-010' + (index + 2) }))
   };
   window.supabase = {
     createClient: () => ({

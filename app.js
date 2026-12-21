@@ -1445,7 +1445,13 @@ function refreshWorkingClinics() {
     label.querySelector("input").value, label
   ]));
   const labels = entries.map(([id, clinic]) => {
-    if (existing.has(id)) return existing.get(id);
+    if (existing.has(id)) {
+      const label = existing.get(id);
+      const name = label.querySelector("span");
+      const region = id === "CHELSEA" && clinic.state === "NY" ? "NYC" : clinic.state;
+      name.textContent = `${region} · ${clinic.name}`;
+      return label;
+    }
     const label = document.createElement("label");
     label.className = "flow-state-option";
     const input = document.createElement("input");
@@ -1462,7 +1468,7 @@ function refreshWorkingClinics() {
   const input = labels.find(label => label.querySelector("input").value === id)?.querySelector("input");
   if (input) {
     input.checked = true;
-    if (id !== previous) input.dispatchEvent(new Event("change", { bubbles: true }));
+    if (id !== previous || selectedState !== clinicLocations[id].state) input.dispatchEvent(new Event("change", { bubbles: true }));
   }
 }
 

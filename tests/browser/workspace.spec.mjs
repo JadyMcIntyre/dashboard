@@ -679,6 +679,14 @@ test('managers can add, archive and restore a clinic across the workspace', asyn
   await expect(page.getByRole('button', { name: 'Edit Test Clinic prices' })).toBeVisible();
   await clinic(page, 'CLINIC-FIXTURE').click();
   await expect(page.locator('#context-address')).toHaveText('100 Test Avenue');
+  await page.getByRole('button', { name: 'Edit Test Clinic contact' }).click();
+  const profile = page.getByRole('dialog', { name: 'Edit clinic contact' });
+  await profile.getByLabel('Clinic name').fill('Updated Test Clinic');
+  await profile.getByLabel('Insurance rules').selectOption('FL');
+  await profile.getByLabel('Local time zone').selectOption('America/Chicago');
+  await profile.getByRole('button', { name: 'Save contact' }).click();
+  await expect(clinic(page, 'CLINIC-FIXTURE')).toHaveText('FL · Updated Test Clinic');
+  await expect(page.locator('.clock-label')).toHaveText('Updated Test Clinic');
 
   page.once('dialog', confirmation => confirmation.accept());
   await page.getByRole('button', { name: 'Archive clinic' }).click();

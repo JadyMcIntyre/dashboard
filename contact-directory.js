@@ -60,7 +60,7 @@ function applyContactDirectory({ organization, clinicsById, emails }) {
     clinicLocations[id] = {
       state: row.state || defaults.state,
       timeZone: row.time_zone || defaults.timeZone,
-      hoursName: defaults?.hoursName || row.name,
+      hoursName: defaults?.hoursName || id,
       name: row.name, address: row.address, phone: row.phone, archived: Boolean(row.archived)
     };
   }
@@ -109,6 +109,8 @@ function createClinicContactEditor(client) {
   const list = document.querySelector("#manage-clinic-contacts");
   const dialog = document.querySelector("#clinic-contact-editor");
   const form = document.querySelector("#clinic-contact-form");
+  const profile = form.querySelector("#clinic-profile-fields");
+  const profileFields = ["name", "state", "time_zone"];
   const phone = form.elements.phone;
   const address = form.elements.address;
   const status = form.querySelector("[role=status]");
@@ -219,6 +221,11 @@ function createClinicContactEditor(client) {
     original = directory?.clinicsById.get(edit.dataset.editClinic);
     if (!original) return;
     document.querySelector("#clinic-contact-editor-name").textContent = original.name;
+    profile.hidden = !directory.supportsLifecycle;
+    profile.disabled = profile.hidden;
+    form.elements.name.value = original.name;
+    form.elements.state.value = clinicLocations[original.clinic_id].state;
+    form.elements.time_zone.value = clinicLocations[original.clinic_id].timeZone;
     phone.value = original.phone;
     address.value = original.address;
     status.textContent = "";
@@ -233,6 +240,7 @@ function createClinicContactEditor(client) {
     saving = value;
     save.disabled = value;
     cancel.disabled = value;
+    profile.disabled = profile.hidden || value;
     phone.readOnly = value;
     address.readOnly = value;
   }
@@ -247,14 +255,24 @@ function createClinicContactEditor(client) {
       return;
     }
 
+    if (!profile.hidden) {
+      for (const field of profileFields) values[field] = form.elements[field].value.trim();
+      if (!values.name || !values.state || !values.time_zone) {
+        status.textContent = "Enter a clinic name, state, and time zone.";
+        return;
+      }
+    }
+
     const request = revision;
     setSaving(true);
     status.textContent = "Saving…";
     try {
-      const { data, error } = await client.from("clinic_contacts").update(values)
-        .eq("clinic_id", original.clinic_id)
-        .eq("phone", original.phone).eq("address", original.address)
-        .select("clinic_id, name, phone, address").maybeSingle();
+      let query = client.from("clinic_contacts").update(values).eq("clinic_id", original.clinic_id);
+      for (const field of Object.keys(values)) {
+        query = original[field] == null ? query.is(field, null) : query.eq(field, original[field]);
+      }
+      const columns = profile.hidden ? "clinic_id, name, phone, address" : "clinic_id, name, phone, address, state, time_zone";
+      const { data, error } = await query.select(columns).maybeSingle();
       if (request !== revision) return;
       if (error) throw error;
       if (!data) {
@@ -262,14 +280,14 @@ function createClinicContactEditor(client) {
         return;
       }
 
-      const addressChanged = original.address !== data.address;
+      const travelChanged = original.address !== data.address || original.name !== data.name;
       directory.clinicsById.set(data.clinic_id, { ...directory.clinicsById.get(data.clinic_id), ...data });
       applyContactDirectory(directory);
       renderMessages();
       renderVoicemails();
-      if (addressChanged) document.querySelector("#travel-results").hidden = true;
+      if (travelChanged) document.querySelector("#travel-results").hidden = true;
       dialog.close();
-      renderContacts();
+      clinicManagementPicker.dispatchEvent(new Event("change"));
       list.querySelector(`[data-edit-clinic="${CSS.escape(data.clinic_id)}"]`)?.focus({ preventScroll: true });
       showToast("Clinic contact saved.");
     } catch {

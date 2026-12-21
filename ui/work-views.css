@@ -457,3 +457,9 @@
 #clinic-create-dialog form { display: grid; gap: var(--ds-3); }
 #clinic-create-dialog [role="status"]:empty,
 #clinic-lifecycle-status:empty { display: none; }
+
+#clinic-profile-fields:not([hidden]) {
+  display: grid;
+  gap: var(--ds-3);
+  margin-bottom: var(--ds-3);
+}

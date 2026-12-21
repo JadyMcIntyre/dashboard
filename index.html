@@ -447,6 +447,12 @@
   <h3 id="clinic-contact-editor-title">Edit clinic contact</h3>
   <form id="clinic-contact-form">
     <p class="view-description" id="clinic-contact-editor-name"></p>
+    <fieldset id="clinic-profile-fields" hidden disabled>
+      <label class="ds-field">Clinic name<input class="ds-input" name="name" maxlength="160" required/></label>
+        <label class="ds-field">Insurance rules<select class="ds-input" name="state"><option value="NY">New York</option><option value="NJ">New Jersey</option><option value="FL">Florida</option></select></label>
+        <label class="ds-field">Local time zone<select class="ds-input" name="time_zone"><option value="America/New_York">Eastern</option><option value="America/Chicago">Central</option></select></label>
+      <p class="view-description">Changing the state switches which shared insurance rules this clinic uses.</p>
+    </fieldset>
     <label class="ds-field">Phone number<input class="ds-input" name="phone" type="tel" maxlength="40" required/></label>
     <label class="ds-field">Address<input class="ds-input" name="address" type="text" maxlength="300" required/></label>
     <p role="status"></p>
@@ -573,4 +579,4 @@
 </div>
 </form>
 </div>
-</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=clinic-lifecycle"></script><script src="./clinic-hours.js?v=clinic-lifecycle"></script><script src="./app.js?v=clinic-lifecycle"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=clinic-lifecycle"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=clinic-lifecycle"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=clinic-lifecycle"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js?v=clinic-lifecycle"></script><script src="./staff-access.js?v=shared-voicemail"></script></body></html>
+</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=clinic-profile"></script><script src="./clinic-hours.js?v=clinic-lifecycle"></script><script src="./app.js?v=clinic-profile"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=clinic-lifecycle"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=clinic-lifecycle"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=clinic-lifecycle"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js?v=clinic-lifecycle"></script><script src="./staff-access.js?v=shared-voicemail"></script></body></html>
