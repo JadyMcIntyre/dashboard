@@ -85,6 +85,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
   const insuranceEditor = createInsuranceEditor(client);
   const sharedMessages = createSharedTemplateEditor(client, "message");
   const vitaminEditor = createVitaminEditor(client);
+  const financingEditor = createFinancingEditor(client);
   const guideEditor = createTreatmentGuideEditor(client);
   const sharedVoicemails = createSharedTemplateEditor(client, "voicemail");
   let clinicDirectory = null;
@@ -107,6 +108,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     insuranceEditor.setRole(viewRole);
     sharedMessages.setRole(viewRole);
     sharedVoicemails.setRole(viewRole);
+    financingEditor.setRole(viewRole);
     guideEditor.setRole(viewRole);
     vitaminEditor.setRole(viewRole);
     setStaffDirectory(viewRole, visibleUserId);
@@ -165,8 +167,8 @@ if (!window.supabase || !window.renueSupabaseConfig) {
       return;
     }
 
-    const [directory, pricing, schedules, resourceCatalog, insuranceCatalog, sharedMessageCatalog, sharedVoicemailCatalog, guideCatalog, vitaminCatalog] = await Promise.all([
-      fetchContactDirectory(client), fetchIvkPricing(client), fetchClinicSchedules(client), resourceEditor.fetchCatalog(), insuranceEditor.fetchCatalog(), sharedMessages.fetchCatalog(), sharedVoicemails.fetchCatalog(), guideEditor.fetchCatalog(), vitaminEditor.fetchCatalog()
+    const [directory, pricing, schedules, resourceCatalog, insuranceCatalog, sharedMessageCatalog, sharedVoicemailCatalog, financingCatalog, guideCatalog, vitaminCatalog] = await Promise.all([
+      fetchContactDirectory(client), fetchIvkPricing(client), fetchClinicSchedules(client), resourceEditor.fetchCatalog(), insuranceEditor.fetchCatalog(), sharedMessages.fetchCatalog(), sharedVoicemails.fetchCatalog(), financingEditor.fetchCatalog(), guideEditor.fetchCatalog(), vitaminEditor.fetchCatalog()
     ]);
     if (currentRevision !== revision) return;
     await workspaceInitialisation;
@@ -177,6 +179,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     applyContactDirectory(directory);
     sharedMessages.setCatalog(sharedMessageCatalog);
     sharedVoicemails.setCatalog(sharedVoicemailCatalog);
+    financingEditor.setCatalog(financingCatalog);
     guideEditor.setCatalog(guideCatalog);
     vitaminEditor.setCatalog(vitaminCatalog);
 
@@ -195,6 +198,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     insuranceEditor.setRole(data.role);
     sharedMessages.setRole(data.role);
     sharedVoicemails.setRole(data.role);
+    financingEditor.setRole(data.role);
     guideEditor.setRole(data.role);
     vitaminEditor.setRole(data.role);
     managerRole = ["manager", "owner"].includes(data.role) ? data.role : null;
@@ -267,7 +271,9 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     sharedMessages.setCatalog(null);
     sharedVoicemails.setRole(null);
     sharedVoicemails.setCatalog(null);
+    financingEditor.setRole(null);
     guideEditor.setRole(null);
+    financingEditor.setCatalog(null);
     guideEditor.setCatalog(null);
     vitaminEditor.setRole(null);
     vitaminEditor.setCatalog(null);

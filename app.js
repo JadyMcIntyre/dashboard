@@ -1406,7 +1406,6 @@ async function init() {
   renderVoicemails();
   renderResources();
   renderHours();
-  renderFinancingOptions();
   renderInsuranceTable();
   updateFabHours();
   updateHeroTime();

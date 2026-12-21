@@ -766,3 +766,16 @@ test('Managers can preview and save an IV catalog item for Advisor view and sear
   await expect(page.locator('#vitamin-grid')).toContainText('Updated Immunity');
   await expect(page.locator('#vitamin-grid')).toContainText('Updated catalog summary');
 });
+
+test('manager edits financing guidance twice as plain text', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'financing-title');
+  const edit = page.getByRole('button', { name: 'Edit CareCredit', exact: true });
+  const dialog = page.getByRole('dialog');
+  for (const value of ['First draft', '<b>Updated</b>']) {
+    await edit.click();
+    await dialog.getByLabel('What it is').fill(value);
+    await dialog.getByText('Save guidance').click();
+    await expect(page.getByText(value, { exact: false }).first()).toBeVisible();
+  }
+});

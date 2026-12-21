@@ -100,7 +100,6 @@ function applyContactDirectory({ organization, clinicsById, emails }) {
   renderInsuranceTable();
   updateHeroTime();
   renderResources();
-  renderFinancingOptions();
   document.dispatchEvent(new Event("workspace-data-ready"));
 }
 
