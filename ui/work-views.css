@@ -452,3 +452,8 @@
 @media (max-width: 860px) {
   .clinic-management-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+#clinic-lifecycle-actions:not([hidden]) { margin-block: var(--ds-3); }
+#clinic-create-dialog form { display: grid; gap: var(--ds-3); }
+#clinic-create-dialog [role="status"]:empty,
+#clinic-lifecycle-status:empty { display: none; }

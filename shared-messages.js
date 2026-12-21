@@ -58,7 +58,8 @@ function createSharedTemplateEditor(client, kind) {
     dialog.querySelector("h3").textContent = `${row ? "Edit" : "New"} shared ${labelText}`;
     title.value = row?.title || "";
     clinic.replaceChildren(new Option("All clinics", ""), ...Object.entries(clinicLocations)
-      .map(([id, location]) => new Option(location.name, id)));
+      .filter(([id, location]) => !location.archived || id === row?.clinic_id)
+      .map(([id, location]) => new Option(location.name + (location.archived ? " (archived)" : ""), id)));
     clinic.value = row?.clinic_id || "";
     body.value = row?.body || "";
     status.textContent = "";

@@ -5,21 +5,27 @@
 
 let organizationContacts = null;
 
+async function fetchClinicDirectory(client) {
+  const result = await client.from("clinic_contacts").select("clinic_id, name, address, phone, state, time_zone, archived");
+  if (result.error?.code !== "42703") return { ...result, supportsLifecycle: !result.error };
+  return client.from("clinic_contacts").select("clinic_id, name, address, phone");
+}
+
 async function fetchContactDirectory(client) {
   const [organization, clinics, emails] = await Promise.all([
     client.from("organization_contacts")
       .select("fax, website_url, carecredit_url, advance_care_url, access_a_ride_url, access_a_ride_phone").single(),
-    client.from("clinic_contacts").select("clinic_id, name, address, phone"),
+    fetchClinicDirectory(client),
     client.from("company_email_contacts").select("id, label, email").order("sort_order").order("id")
   ]);
   for (const result of [organization, clinics, emails]) {
     if (result.error) throw result.error;
   }
   const clinicsById = new Map(clinics.data.map((clinic) => [clinic.clinic_id, clinic]));
-  if (!Object.keys(clinicLocations).every((id) => clinicsById.has(id))) {
+  if (!Object.keys(defaultClinicLocations).every((id) => clinicsById.has(id))) {
     throw new Error("The contact directory is missing a clinic.");
   }
-  return { organization: organization.data, clinicsById, emails: emails.data };
+  return { organization: organization.data, clinicsById, emails: emails.data, supportsLifecycle: clinics.supportsLifecycle };
 }
 
 const clinicNumberMention = /(?<![\w@.+-])@clinic[ -]number(?![\w@-])/i;
@@ -45,12 +51,22 @@ function resolveContactReferences(body, clinicId = selectedLocationId) {
 
 function applyContactDirectory({ organization, clinicsById, emails }) {
   organizationContacts = organization;
-  for (const [id, clinic] of Object.entries(clinicLocations)) {
-    const { name, address, phone } = clinicsById.get(id);
-    Object.assign(clinic, { name, address, phone });
+  for (const id of Object.keys(clinicLocations)) {
+    if (!clinicsById.has(id)) delete clinicLocations[id];
   }
+  for (const [id, row] of clinicsById) {
+    const defaults = defaultClinicLocations[id];
+    if (!defaults && (!row.state || !row.time_zone)) continue;
+    clinicLocations[id] = {
+      state: row.state || defaults.state,
+      timeZone: row.time_zone || defaults.timeZone,
+      hoursName: defaults?.hoursName || row.name,
+      name: row.name, address: row.address, phone: row.phone, archived: Boolean(row.archived)
+    };
+  }
+  refreshWorkingClinics();
   for (const template of messageTemplates) {
-    if (template.locationId) template.subtitle = clinicLocations[template.locationId].name;
+    if (template.locationId) template.subtitle = clinicLocations[template.locationId]?.name || template.subtitle;
   }
 
   financingClientLinks.carecredit.url = organization.carecredit_url;
@@ -103,7 +119,86 @@ function createClinicContactEditor(client) {
   let saving = false;
   let revision = 0;
 
+  const lifecycle = document.querySelector("#clinic-lifecycle-actions");
+  const lifecycleStatus = document.querySelector("#clinic-lifecycle-status");
+  const create = document.querySelector("#clinic-create");
+  const archive = document.querySelector("#clinic-archive");
+  const createDialog = document.querySelector("#clinic-create-dialog");
+  const createForm = createDialog.querySelector("form");
+  const createStatus = createForm.querySelector("[role=status]");
+  const createSubmit = createForm.querySelector('[type="submit"]');
+  const createCancel = createForm.querySelector("[data-cancel-create-clinic]");
+  let lifecycleSaving = false;
+
+  function renderLifecycle() {
+    lifecycle.hidden = !directory?.supportsLifecycle;
+    const clinic = clinicLocations[managedClinicId()];
+    archive.textContent = clinic?.archived ? "Restore clinic" : "Archive clinic";
+    archive.disabled = lifecycleSaving || (!clinic?.archived && activeClinicEntries().length <= 1);
+    create.disabled = lifecycleSaving;
+  }
+
+  async function saveLifecycle(rpc, params, feedback, adding) {
+    if (!directory?.supportsLifecycle || lifecycleSaving) return;
+    const currentDirectory = directory;
+    lifecycleSaving = createSubmit.disabled = createCancel.disabled = true;
+    renderLifecycle();
+    feedback.textContent = "Saving…";
+    try {
+      const { data, error } = await client.rpc(rpc, params);
+      if (currentDirectory !== directory) return;
+      if (error || !data) {
+        feedback.textContent = error?.code === "PT409" ? "Keep at least one active clinic." : "Could not save the clinic. Try again.";
+        return;
+      }
+      if (adding) {
+        clinicSchedules.set(data.clinic_id, Array(7).fill(null));
+        ivkPrices ??= new Map(Object.entries(legacyIvkPricing));
+        ivkPrices.set(data.clinic_id, { clinic_id: data.clinic_id });
+      }
+      directory.clinicsById.set(data.clinic_id, data);
+      applyContactDirectory(directory);
+      clinicManagementPicker.value = data.clinic_id;
+      clinicManagementPicker.dispatchEvent(new Event("change"));
+      document.querySelector("#travel-results").hidden = true;
+      renderMessages();
+      renderVoicemails();
+      createDialog.close();
+      feedback.textContent = "";
+      showToast(adding ? "Clinic added." : data.archived ? "Clinic archived." : "Clinic restored.");
+    } catch {
+      if (currentDirectory === directory) feedback.textContent = "Could not save the clinic. Try again.";
+    } finally {
+      lifecycleSaving = createSubmit.disabled = createCancel.disabled = false;
+      renderLifecycle();
+    }
+  }
+
+  create.addEventListener("click", () => {
+    createForm.reset();
+    createStatus.textContent = "";
+    createDialog.showModal();
+  });
+  createCancel.addEventListener("click", () => createDialog.close());
+  createDialog.addEventListener("cancel", event => { if (lifecycleSaving) event.preventDefault(); });
+  createForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const params = Object.fromEntries([...new FormData(createForm)].map(([key, value]) => [key, value.trim()]));
+    if (!params.clinic_name || !params.clinic_address || !/^(1)?\d{10}$/.test(params.clinic_phone.replace(/\D/g, ""))) {
+      createStatus.textContent = "Enter a clinic name, complete address, and US phone number.";
+      return;
+    }
+    void saveLifecycle("create_dashboard_clinic", params, createStatus, true);
+  });
+  archive.addEventListener("click", () => {
+    const id = managedClinicId();
+    const clinic = clinicLocations[id];
+    if (!clinic.archived && !window.confirm(`Archive ${clinic.name}? Staff will no longer see this clinic in the workspace. You can restore it here.`)) return;
+    void saveLifecycle("set_dashboard_clinic_archived", { target_id: id, archive_clinic: !clinic.archived }, lifecycleStatus, false);
+  });
+
   function renderContacts() {
+    renderLifecycle();
     list.innerHTML = directory ? [directory.clinicsById.get(managedClinicId())].filter(Boolean).map(clinic => `
       <article class="ds-card manage-clinic-contact">
         <div>
@@ -168,7 +263,7 @@ function createClinicContactEditor(client) {
       }
 
       const addressChanged = original.address !== data.address;
-      directory.clinicsById.set(data.clinic_id, data);
+      directory.clinicsById.set(data.clinic_id, { ...directory.clinicsById.get(data.clinic_id), ...data });
       applyContactDirectory(directory);
       renderMessages();
       renderVoicemails();
@@ -189,6 +284,8 @@ function createClinicContactEditor(client) {
     directory = userId && ["manager", "owner"].includes(role) ? contacts : null;
     original = null;
     dialog.close();
+    createDialog.close();
+    lifecycleStatus.textContent = "";
     setSaving(false);
     renderContacts();
   };

@@ -663,3 +663,36 @@ test('shared voicemail scripts are editable in Manager view and searchable in Ad
   await page.getByRole('option', { name: /Shared callback script/ }).click();
   await expect(page.getByRole('article', { name: 'Selected voicemail' })).toContainText('This is Alex from Renue Wellness.');
 });
+
+test('managers can add, archive and restore a clinic across the workspace', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'manage-clinic-data-title');
+  await page.getByRole('button', { name: 'Add clinic' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add clinic' });
+  await dialog.getByLabel('Clinic name').fill('Test Clinic');
+  await dialog.getByLabel('Address').fill('100 Test Avenue');
+  await dialog.getByLabel('Phone number').fill('212-555-0190');
+  await dialog.getByLabel('Insurance rules').selectOption('NJ');
+  await dialog.getByRole('button', { name: 'Add clinic' }).click();
+  await expect(page.getByLabel('Clinic to manage')).toHaveValue('CLINIC-FIXTURE');
+  await expect(page.getByRole('button', { name: 'Edit opening hours for Test Clinic' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit Test Clinic prices' })).toBeVisible();
+  await clinic(page, 'CLINIC-FIXTURE').click();
+  await expect(page.locator('#context-address')).toHaveText('100 Test Avenue');
+
+  page.once('dialog', confirmation => confirmation.accept());
+  await page.getByRole('button', { name: 'Archive clinic' }).click();
+  await expect(clinic(page, 'CLINIC-FIXTURE')).toHaveCount(0);
+  await expect(page.locator('#context-address')).not.toHaveText('100 Test Avenue');
+  await expect(page.locator('#clinic-management-insurance-link')).toBeHidden();
+  await page.getByRole('button', { name: 'Search workspace' }).click();
+  await page.locator('#workspace-search').fill('Test Clinic');
+  await expect(page.locator('#workspace-search-items').getByRole('option')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Restore clinic' }).click();
+  await expect(clinic(page, 'CLINIC-FIXTURE')).toBeVisible();
+  await page.getByRole('button', { name: 'Search workspace' }).click();
+  await page.locator('#workspace-search').fill('Test Clinic');
+  await expect(page.getByRole('option', { name: /Test Clinic.*Hours/ })).toBeVisible();
+});

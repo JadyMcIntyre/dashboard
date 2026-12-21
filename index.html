@@ -420,6 +420,24 @@
   <h2 class="visually-hidden" id="manage-clinic-data-title">Manage clinic data</h2>
   <div class="clinic-management-header">
     <label class="ds-field">Clinic to manage<select class="ds-input" id="clinic-management-picker"></select></label>
+    <div class="template-toolbar" id="clinic-lifecycle-actions" hidden>
+      <button class="ds-button" data-variant="primary" type="button" id="clinic-create">Add clinic</button>
+      <button class="ds-button" type="button" id="clinic-archive">Archive clinic</button>
+    </div>
+    <p class="view-description" id="clinic-lifecycle-status" role="status"></p>
+    <dialog class="ds-dialog" id="clinic-create-dialog" aria-labelledby="clinic-create-title">
+      <h3 id="clinic-create-title">Add clinic</h3>
+      <form>
+        <label class="ds-field">Clinic name<input class="ds-input" name="clinic_name" maxlength="160" required/></label>
+        <label class="ds-field">Address<input class="ds-input" name="clinic_address" maxlength="300" required/></label>
+        <label class="ds-field">Phone number<input class="ds-input" name="clinic_phone" type="tel" maxlength="30" required/></label>
+        <label class="ds-field">Insurance rules<select class="ds-input" name="clinic_state"><option value="NY">New York</option><option value="NJ">New Jersey</option><option value="FL">Florida</option></select></label>
+        <label class="ds-field">Local time zone<select class="ds-input" name="clinic_time_zone"><option value="America/New_York">Eastern</option><option value="America/Chicago">Central</option></select></label>
+        <p class="view-description">Set opening hours and treatment prices after adding the clinic.</p>
+        <p role="status"></p>
+        <div class="template-toolbar"><button class="ds-button" data-variant="primary" type="submit">Add clinic</button><button class="ds-button" type="button" data-cancel-create-clinic>Cancel</button></div>
+      </form>
+    </dialog>
   </div>
   <div class="clinic-management-grid">
   <section class="ds-card clinic-management-section" aria-labelledby="manage-clinic-contact-title">
@@ -555,4 +573,4 @@
 </div>
 </form>
 </div>
-</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=clinic-detail"></script><script src="./clinic-hours.js?v=clinic-detail"></script><script src="./app.js?v=hipaa-form"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=clinic-detail"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=clinic-detail"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=shared-voicemail"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js?v=voicemail"></script><script src="./staff-access.js?v=shared-voicemail"></script></body></html>
+</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=clinic-lifecycle"></script><script src="./clinic-hours.js?v=clinic-lifecycle"></script><script src="./app.js?v=clinic-lifecycle"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=clinic-lifecycle"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=clinic-lifecycle"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=clinic-lifecycle"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js?v=clinic-lifecycle"></script><script src="./staff-access.js?v=shared-voicemail"></script></body></html>

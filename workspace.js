@@ -109,10 +109,11 @@ function managedClinicId() {
 function refreshClinicManagementPicker() {
   const id = managedClinicId();
   clinicManagementPicker.replaceChildren(...Object.entries(clinicLocations)
-    .map(([key, clinic]) => new Option(clinic.name, key)));
+    .map(([key, clinic]) => new Option(clinic.name + (clinic.archived ? " (archived)" : ""), key)));
   clinicManagementPicker.value = id;
   const state = clinicLocations[id].state;
-  const clinics = Object.values(clinicLocations).filter(clinic => clinic.state === state);
+  const clinics = activeClinicEntries().map(([, clinic]) => clinic).filter(clinic => clinic.state === state);
+  clinicManagementInsurance.hidden = Boolean(clinicLocations[id].archived);
   document.querySelector("#clinic-management-insurance-scope").textContent = clinics.length > 1
     ? `These scheduling rules are shared by ${clinics.map(clinic => clinic.name).join(" and ")}.`
     : "View and edit scheduling rules for this clinic.";
@@ -210,14 +211,14 @@ document.querySelector(".clinic-contact").addEventListener("click", async (event
 function buildWorkspaceSearchEntries() {
   const entries = [];
   const add = (title, subtitle, body, view, extra = {}) => entries.push({ title, subtitle, body, view, ...extra });
-  for (const [clinicId, clinic] of Object.entries(clinicLocations)) {
+  for (const [clinicId, clinic] of activeClinicEntries()) {
     const catalog = insuranceCatalogByState[clinic.state] || {};
     const name = clinic.name || clinic.hoursName;
     for (const [group, label] of Object.entries(insuranceRuleLabels)) {
       (catalog[group] || []).forEach((insurer) =>
         add(insurer, `${name} · ${label}`, insurer, "insurance-title", { insurer, clinic: clinicId }));
     }
-    const office = officeHours.find((entry) => entry.location === clinic.hoursName);
+    const office = getClinicOfficeHours(clinicId);
     if (office) {
       const schedule = office.schedule.map(({ day, hours }) => `${day} ${hours}`).join(" ");
       add(name, [clinic.address || office.addressLines.join(", "), clinic.phone].filter(Boolean).join(" · "),
@@ -232,12 +233,14 @@ function buildWorkspaceSearchEntries() {
   }
   activeMessages.forEach((template, index) => {
     const clinic = clinicLocations[template.locationId];
+    if (clinic?.archived) return;
     const subtitle = clinic ? `Message template · ${clinic.name || clinic.hoursName}` : "Message template";
     add(template.subtitle, subtitle, messagePreviewText(template.body, template.locationId || selectedLocationId),
       "messages-title", { message: index, clinic: template.locationId });
   });
   activeVoicemails.forEach((script, index) => {
     const clinic = clinicLocations[script.locationId];
+    if (clinic?.archived) return;
     const subtitle = clinic ? `Voicemail script · ${clinic.name || clinic.hoursName}` : "Voicemail script";
     add(script.title, subtitle, messagePreviewText(voicemailWithStaffName(script.body), script.locationId || selectedLocationId),
       "voicemail-title", { voicemail: index, clinic: script.locationId });
@@ -357,7 +360,7 @@ document.addEventListener("click", (event) => {
   closeWorkspaceSearch();
   if (entry.clinic && entry.clinic !== selectedLocationId) {
     const radio = document.querySelector(`input[name="call-state"][value="${entry.clinic}"]`);
-    if (radio) { radio.checked = true; radio.dispatchEvent(new Event("change")); }
+    if (radio) { radio.checked = true; radio.dispatchEvent(new Event("change", { bubbles: true })); }
   }
   if (entry.message !== undefined) {
     document.querySelector("#message-search").value = "";

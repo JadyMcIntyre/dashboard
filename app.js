@@ -89,12 +89,18 @@ const financingOptionsContent = `
   </div>
 `;
 
-const clinicLocations = {
+const defaultClinicLocations = {
   NY: { state: "NY", timeZone: "America/New_York", name: "", address: "", hoursName: "New Hyde Park", phone: "" },
   CHELSEA: { state: "NY", timeZone: "America/New_York", name: "", address: "", hoursName: "NYC Chelsea", phone: "" },
   NJ: { state: "NJ", timeZone: "America/New_York", name: "", address: "", hoursName: "New Jersey", phone: "" },
   FL: { state: "FL", timeZone: "America/Chicago", name: "", address: "", hoursName: "Florida", phone: "" },
 };
+
+const clinicLocations = structuredClone(defaultClinicLocations);
+
+function activeClinicEntries() {
+  return Object.entries(clinicLocations).filter(([, clinic]) => !clinic.archived);
+}
 
 const clinicFollowUpBody = `Hi <>,
 
@@ -130,7 +136,7 @@ const appointmentCopyOutput = document.querySelector("#appointment-copy-output")
 const appointmentClientNameInput = document.querySelector("#appointment-client-name");
 const appointmentDateInput = document.querySelector("#appointment-date");
 const appointmentTimeInput = document.querySelector("#appointment-time");
-const stateInputs = document.querySelectorAll('input[name="call-state"]');
+const workingClinicPicker = document.querySelector(".clinic-context .flow-state-picker");
 const fabHoursEl = document.querySelector("#fab-hours");
 
 const markdownLinkPattern = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
@@ -806,7 +812,8 @@ let messageDrag = null;
 
 function defaultOrderedMessages() {
   const positions = new Map(customMessageOrder.map((key, index) => [key, index]));
-  return activeMessages.map((template, index) => ({ ...template, index })).sort((first, second) =>
+  return activeMessages.map((template, index) => ({ ...template, index }))
+    .filter(template => !clinicLocations[template.locationId]?.archived).sort((first, second) =>
     (positions.get(first.key) ?? Infinity) - (positions.get(second.key) ?? Infinity)
     || first.index - second.index
   );
@@ -1021,6 +1028,7 @@ function voicemailWithStaffName(body) {
 function renderVoicemails() {
   const previousScroll = voicemailList.querySelector(".script-list")?.scrollTop || 0;
   const visible = activeVoicemails.map((script, index) => ({ ...script, index }))
+    .filter(script => !clinicLocations[script.locationId]?.archived)
     .filter((script) => !selectedLocationId || !script.locationId || script.locationId === selectedLocationId);
   if (!visible.some(({ index }) => index === selectedVoicemailIndex)) selectedVoicemailIndex = visible[0]?.index;
   if (!visible.length) {
@@ -1411,20 +1419,52 @@ async function init() {
 
 const workspaceInitialisation = init();
 
-stateInputs.forEach((input) => {
-  input.addEventListener("change", () => {
-    selectedLocationId = input.value;
-    selectedState = clinicLocations[selectedLocationId].state;
-    try { localStorage.setItem("renue-clinic", selectedLocationId); } catch { /* Clinic selection still works without storage. */ }
-    updateHeroTime();
-    renderMessages();
-    renderVoicemails();
-    renderHours();
-    renderInsuranceTable();
-    updateFabHours();
-    document.dispatchEvent(new Event("workspace-clinic-change"));
-  });
+workingClinicPicker.addEventListener("change", ({ target: input }) => {
+  if (input.name !== "call-state" || clinicLocations[input.value]?.archived) return;
+  selectedLocationId = input.value;
+  selectedState = clinicLocations[selectedLocationId].state;
+  try { localStorage.setItem("renue-clinic", selectedLocationId); } catch { /* Clinic selection still works without storage. */ }
+  updateHeroTime();
+  renderMessages();
+  renderVoicemails();
+  renderHours();
+  renderInsuranceTable();
+  updateFabHours();
+  document.querySelector("#travel-results").hidden = true;
+  document.dispatchEvent(new Event("workspace-clinic-change"));
 });
+
+function refreshWorkingClinics() {
+  const entries = activeClinicEntries();
+  const available = new Set(entries.map(([id]) => id));
+  const previous = selectedLocationId;
+  const saved = previous || (() => {
+    try { return localStorage.getItem("renue-clinic"); } catch { return null; }
+  })();
+  const existing = new Map([...workingClinicPicker.querySelectorAll("label")].map(label => [
+    label.querySelector("input").value, label
+  ]));
+  const labels = entries.map(([id, clinic]) => {
+    if (existing.has(id)) return existing.get(id);
+    const label = document.createElement("label");
+    label.className = "flow-state-option";
+    const input = document.createElement("input");
+    input.name = "call-state";
+    input.type = "radio";
+    input.value = id;
+    const name = document.createElement("span");
+    name.textContent = `${clinic.state} · ${clinic.name}`;
+    label.append(input, name);
+    return label;
+  });
+  workingClinicPicker.replaceChildren(workingClinicPicker.querySelector("legend"), ...labels);
+  const id = available.has(saved) ? saved : saved ? entries[0]?.[0] : null;
+  const input = labels.find(label => label.querySelector("input").value === id)?.querySelector("input");
+  if (input) {
+    input.checked = true;
+    if (id !== previous) input.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+}
 
 showAllMessagesInput.addEventListener("change", renderMessages);
 
@@ -1445,7 +1485,7 @@ travelForm.addEventListener("submit", (event) => {
   const startingPoint = /^\d{5}(?:-\d{4})?$/.test(origin) ? `${origin}, USA` : origin;
   const modeLabel = travelMode.options[travelMode.selectedIndex].text;
   document.querySelector("#travel-summary").textContent = `From ${origin} · ${modeLabel}. Choose a clinic to view miles and time in Google Maps. These clinics are not ranked by distance.`;
-  document.querySelector("#travel-clinics").innerHTML = Object.values(clinicLocations).map((clinic) => {
+  document.querySelector("#travel-clinics").innerHTML = activeClinicEntries().map(([, clinic]) => {
     const params = new URLSearchParams({ api: "1", origin: startingPoint, destination: clinic.address, travelmode: travelMode.value });
     return `<article class="travel-clinic ds-card"><h3>${escapeHtml(clinic.name)}</h3><p>${escapeHtml(clinic.address.replace(", USA", ""))}</p><a class="button-secondary ds-button" href="https://www.google.com/maps/dir/?${escapeHtml(params.toString())}" target="_blank" rel="noopener noreferrer" aria-label="Open directions to ${escapeHtml(clinic.name)} in Google Maps (new tab)">Open directions <span aria-hidden="true">↗</span></a></article>`;
   }).join("");

@@ -112,6 +112,21 @@
         return query;
       },
       async rpc(name, args) {
+        if (name === 'create_dashboard_clinic') {
+          const row = {
+            clinic_id: 'CLINIC-FIXTURE', name: args.clinic_name, address: args.clinic_address,
+            phone: args.clinic_phone, state: args.clinic_state, time_zone: args.clinic_time_zone, archived: false
+          };
+          data.clinic_contacts.push(row);
+          data.clinic_opening_hours.push({ clinic_id: row.clinic_id, schedule: Array(7).fill(null) });
+          data.clinic_treatment_prices.push({ clinic_id: row.clinic_id, treatment: 'ivk' });
+          return { data: { ...row }, error: null };
+        }
+        if (name === 'set_dashboard_clinic_archived') {
+          const row = data.clinic_contacts.find(clinic => clinic.clinic_id === args.target_id);
+          row.archived = args.archive_clinic;
+          return { data: { ...row }, error: null };
+        }
         if (name === 'list_staff_accounts') return { data: structuredClone(data.staff_accounts), error: null };
         if (name === 'change_staff_access') {
           data.staff_accounts.find(account => account.user_id === args.target_id).role = args.new_role;

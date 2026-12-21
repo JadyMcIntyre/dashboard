@@ -90,6 +90,7 @@ function createPersonalTemplateEditors(client) {
 
     function editRow(row) {
       editingRow = row;
+      refreshClinicOptions();
       form.elements.title.value = row.title;
       form.elements.body.value = templateEditorText(row.body);
       form.elements.clinic_id.value = row.clinic_id || "";
@@ -358,6 +359,7 @@ function createPersonalTemplateEditors(client) {
     form.addEventListener("reset", () => {
       dialog.close();
       editingRow = undefined;
+      refreshClinicOptions();
       editorStatus.textContent = "";
       form.querySelector("[type=submit]").textContent = "Add template";
       form.elements.body.dispatchEvent(new Event("template-body-changed"));
@@ -377,12 +379,22 @@ function createPersonalTemplateEditors(client) {
       }, "Template saved.");
     });
 
+    function refreshClinicOptions() {
+      const current = editingRow?.clinic_id || form.elements.clinic_id.value;
+      form.elements.clinic_id.replaceChildren(new Option("All clinics", ""),
+        ...Object.entries(clinicLocations)
+          .filter(([id, clinic]) => !clinic.archived || id === current)
+          .map(([id, clinic]) => new Option(clinic.name + (clinic.archived ? " (archived)" : ""), id)));
+      form.elements.clinic_id.value = current || "";
+    }
+
+    document.addEventListener("workspace-data-ready", refreshClinicOptions);
+
     function setOwner(owner, role) {
       ++revision;
       userId = owner;
       canPublish = role === "manager" || role === "owner";
-      form.elements.clinic_id.replaceChildren(new Option("All clinics", ""),
-        ...Object.entries(clinicLocations).map(([id, clinic]) => new Option(clinic.name, id)));
+      refreshClinicOptions();
       rows = [];
       resetForm();
       setSelectionMode(false);
