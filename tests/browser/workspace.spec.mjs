@@ -832,3 +832,47 @@ test('archive keeps the resource draft through cancellation and a failed write',
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Original', exact: true })).toBeVisible();
 });
+
+test('guide actions stay visible and all dismissal paths protect changes', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.addInitScript(() => {
+    window.fixtureStaffRole = 'manager';
+    window.fixtureFailedWrite = 'dashboard_treatment_guides';
+  });
+  await openWorkspace(page, 'light', 'treatment-title');
+  const edit = page.getByRole('button', { name: 'Edit treatment guide' });
+  await edit.click();
+  const editor = page.locator('#guide-editor');
+  const summary = editor.getByLabel('Summary');
+  const save = editor.getByText('Save guide');
+  const confirm = page.locator('#guide-discard');
+  await expect(summary).toBeFocused();
+  const original = await summary.inputValue();
+  await summary.fill('Draft');
+  await page.keyboard.press('Escape');
+  await expect(confirm.getByText('Keep editing')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(summary).toBeFocused();
+  await editor.getByText('Close', { exact: true }).click();
+  await confirm.getByText('Keep editing').click();
+  await expect(summary).toHaveValue('Draft');
+  await expect(save).toBeInViewport({ ratio: 1 });
+  const before = await save.boundingBox();
+  await editor.getByText('Preview guide content').click();
+  await editor.locator('.guide-editor-preview').scrollIntoViewIfNeeded();
+  expect((await save.boundingBox()).y).toBe(before.y);
+  await save.click();
+  await expect(editor.getByRole('status')).toContainText('Could not save');
+  await expect(save).toBeFocused();
+  await expect(summary).toHaveValue('Draft');
+  await editor.getByText('Cancel').click();
+  await confirm.getByText('Discard changes').click();
+  await expect(edit).toBeFocused();
+  await edit.click();
+  await expect(summary).toHaveValue(original);
+  await summary.fill('Another edit');
+  await summary.fill(original);
+  await page.keyboard.press('Escape');
+  await expect(editor).toBeHidden();
+  await expect(edit).toBeFocused();
+});

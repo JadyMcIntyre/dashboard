@@ -589,16 +589,28 @@
   <button class="ds-button" type="button" id="guide-edit">Edit treatment guide</button>
 </div>
 <dialog class="ds-dialog" id="guide-editor" aria-labelledby="guide-editor-title">
-  <h3 id="guide-editor-title">Edit treatment guide</h3>
+  <header>
+    <h3 id="guide-editor-title">Edit treatment guide</h3>
+    <button class="ds-button" type="button" data-close-guide>Close</button>
+  </header>
   <form>
-    <fieldset aria-label="Guide content"></fieldset>
-    <details><summary>Preview guide content</summary><div class="guide-editor-preview"></div></details>
+    <div class="guide-scroll">
+      <fieldset aria-label="Guide content"></fieldset>
+      <details><summary>Preview guide content</summary><div class="guide-editor-preview"></div></details>
+    </div>
     <p role="status"></p>
     <div class="template-toolbar">
       <button class="ds-button" type="submit" data-variant="primary">Save guide</button>
       <button class="ds-button" type="button" data-cancel-guide>Cancel</button>
     </div>
   </form>
+</dialog>
+<dialog class="ds-dialog" id="guide-discard" aria-labelledby="guide-discard-title">
+  <h3 id="guide-discard-title">Discard unsaved guide changes?</h3>
+  <div class="template-toolbar">
+    <button class="ds-button" type="button" autofocus>Keep editing</button>
+    <button class="ds-button" type="button" data-discard-guide>Discard changes</button>
+  </div>
 </dialog>
 <div id="treatment-guide-content"></div></section></main></div><footer class="workspace-note workspace-attribution-footer"><span>Renue Wellness · Care team reference</span><img class="developer-attribution" src="./resources/developer/j-mc-intyre-monogram.svg" width="190" height="55" alt="Designed &amp; built by J Mc Intyre"/></footer></div></div><div aria-hidden="true" class="modal" id="appointment-modal">
 <div class="modal-backdrop" data-close-appointment-modal=""></div>

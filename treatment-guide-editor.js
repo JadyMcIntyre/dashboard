@@ -9,6 +9,10 @@ function createTreatmentGuideEditor(client) {
   const status = form.querySelector("[role=status]");
   const save = form.querySelector('[type="submit"]');
   const cancel = form.querySelector("[data-cancel-guide]");
+  const close = dialog.querySelector("[data-close-guide]");
+  const confirmation = document.querySelector("#guide-discard");
+  const snapshot = () => JSON.stringify(Array.from(fields.elements, field => field.value));
+  let initialDraft;
   let catalog = null;
   let role = null;
   let selected;
@@ -52,7 +56,11 @@ function createTreatmentGuideEditor(client) {
     dialog.querySelector("h3").textContent = `Edit ${selected.name} guide`;
     status.textContent = "";
     renderPreview();
+    initialDraft = snapshot();
+    dialog.querySelector("details").open = false;
+    fields.querySelector("textarea").autofocus = true;
     dialog.showModal();
+    form.querySelector(".guide-scroll").scrollTop = 0;
   });
 
   function renderPreview() {
@@ -64,8 +72,24 @@ function createTreatmentGuideEditor(client) {
   }
 
   form.addEventListener("input", renderPreview);
-  cancel.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("cancel", event => { if (save.disabled) event.preventDefault(); });
+  function requestClose() {
+    if (save.disabled) return;
+    if (snapshot() === initialDraft) dialog.close();
+    else confirmation.showModal();
+  }
+
+  cancel.addEventListener("click", requestClose);
+  close.addEventListener("click", requestClose);
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    requestClose();
+  });
+  dialog.addEventListener("close", () => confirmation.close());
+  confirmation.querySelector("[autofocus]").onclick = () => confirmation.close();
+  confirmation.querySelector("[data-discard-guide]").onclick = () => {
+    confirmation.close();
+    dialog.close();
+  };
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -78,7 +102,7 @@ function createTreatmentGuideEditor(client) {
       return;
     }
     const original = current.get(id);
-    save.disabled = cancel.disabled = fields.disabled = true;
+    save.disabled = close.disabled = cancel.disabled = fields.disabled = true;
     status.textContent = "Saving…";
     try {
       const table = client.from("dashboard_treatment_guides");
@@ -101,7 +125,8 @@ function createTreatmentGuideEditor(client) {
     } catch {
       if (dialog.open) status.textContent = "Could not save the guide. Try again.";
     } finally {
-      save.disabled = cancel.disabled = fields.disabled = false;
+      save.disabled = close.disabled = cancel.disabled = fields.disabled = false;
+      if (dialog.open) save.focus();
     }
   });
 
