@@ -37,9 +37,9 @@ function createTreatmentPricingEditor(client) {
   let original = null;
 
   function render() {
-    table.hidden = !canEdit || !ivkPrices?.size;
+    table.hidden = !canEdit || !ivkPrices?.has(managedClinicId());
     status.textContent = canEdit && table.hidden ? "Pricing records are unavailable. Reload to try again." : "";
-    body.innerHTML = table.hidden ? "" : Object.keys(clinicLocations).filter(id => ivkPrices.has(id)).map(id => {
+    body.innerHTML = table.hidden ? "" : [managedClinicId()].map(id => {
       const record = ivkPrices.get(id);
       const name = escapeHtml(clinicLocations[id].name);
       const prices = treatmentPriceFields.map(field =>
@@ -54,6 +54,8 @@ function createTreatmentPricingEditor(client) {
     cancel.disabled = saving;
     treatmentPriceFields.forEach(field => { form.elements[field].readOnly = saving; });
   }
+
+  clinicManagementPicker.addEventListener("change", render);
 
   body.addEventListener("click", event => {
     const button = event.target.closest("[data-edit-pricing]");

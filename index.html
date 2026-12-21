@@ -418,7 +418,12 @@
 </section>
 <section class="panel workspace-panel ds-work-view" data-workspace-view="manage-clinic-data-title" aria-labelledby="manage-clinic-data-title" hidden>
   <h2 class="visually-hidden" id="manage-clinic-data-title">Manage clinic data</h2>
-  <h3 class="manage-clinic-heading">Clinic contacts</h3>
+  <div class="clinic-management-header">
+    <label class="ds-field">Clinic to manage<select class="ds-input" id="clinic-management-picker"></select></label>
+  </div>
+  <div class="clinic-management-grid">
+  <section class="ds-card clinic-management-section" aria-labelledby="manage-clinic-contact-title">
+  <h3 id="manage-clinic-contact-title">Contact details</h3>
   <div id="manage-clinic-contacts" class="manage-clinic-contacts"></div>
 <dialog class="ds-dialog" id="clinic-contact-editor" aria-labelledby="clinic-contact-editor-title">
   <h3 id="clinic-contact-editor-title">Edit clinic contact</h3>
@@ -433,9 +438,10 @@
     </div>
   </form>
 </dialog>
-  <section class="clinic-opening-hours-section" aria-labelledby="manage-clinic-hours-title">
+  </section>
+  <section class="ds-card clinic-management-section clinic-opening-hours-section" aria-labelledby="manage-clinic-hours-title">
     <h3 id="manage-clinic-hours-title">Clinic opening hours</h3>
-    <p class="view-description">Weekly schedules in each clinic’s local time.</p>
+    <p class="view-description">Weekly schedule in the clinic’s local time.</p>
     <div id="manage-clinic-hours-list" class="template-toolbar"></div>
     <p id="manage-clinic-hours-status" role="status"></p>
     <dialog class="ds-dialog advisor-hours-dialog" id="clinic-hours-editor" aria-labelledby="clinic-hours-editor-title">
@@ -451,7 +457,7 @@
       </form>
     </dialog>
   </section>
-  <section class="treatment-pricing-section" aria-labelledby="manage-treatment-pricing">
+  <section class="ds-card clinic-management-section treatment-pricing-section" aria-labelledby="manage-treatment-pricing">
     <h3 id="manage-treatment-pricing">Treatment pricing</h3>
     <p class="view-description">IV ketamine · Prices per session in USD</p>
     <p id="treatment-pricing-status" role="status"></p>
@@ -476,6 +482,12 @@
       </form>
     </dialog>
   </section>
+  <section class="ds-card clinic-management-section" aria-labelledby="manage-clinic-insurance-title">
+    <h3 id="manage-clinic-insurance-title">Insurance</h3>
+    <p class="view-description" id="clinic-management-insurance-scope"></p>
+    <div class="template-toolbar"><a class="ds-button" id="clinic-management-insurance-link" href="#insurance-title">Open insurance rules</a></div>
+  </section>
+  </div>
 </section>
 <section aria-label="Clinic hours and contacts" class="panel workspace-panel ds-work-view" data-workspace-view="hours-title" hidden=""><div class="section-heading"><div><h2 class="visually-hidden" id="hours-title">Hours &amp; contacts</h2></div></div><p class="view-description">Hours are shown in the selected clinic’s local time.</p>
 <div class="hours-layout"><div id="hours-list"></div><div class="hours-shared-contacts"><div class="shared-contact ds-card"><div><span class="context-label">Fax · All locations</span><strong id="organization-fax"></strong></div><button class="button-secondary ds-button" data-copy-contact type="button">Copy fax number</button></div><details class="company-emails ds-card" id="company-emails"><summary><span>Company emails</span><span class="email-count"></span><span aria-hidden="true" class="summary-icon"></span></summary><div class="company-email-table-wrap"><table class="company-email-table"><caption class="visually-hidden">Company email directory</caption><thead><tr><th scope="col">Team / Purpose</th><th scope="col">Email address</th></tr></thead><tbody></tbody></table></div></details></div></div></section><section aria-label="Vitamins and IV menu" class="panel workspace-panel vitamins-panel ds-work-view" data-workspace-view="vitamins-title" hidden=""><div class="section-heading"><div><h2 class="visually-hidden" id="vitamins-title">Vitamins &amp; IV</h2></div></div><p class="view-description">Available at the Paramus clinic, New Jersey. Browse 8 IV therapies, 4 vitamin shots and 1 add-on by treatment, ingredient or price.</p>
@@ -543,4 +555,4 @@
 </div>
 </form>
 </div>
-</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=manage-clinic-data"></script><script src="./clinic-hours.js?v=1"></script><script src="./app.js?v=hipaa-form"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=1"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=template-mode"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=shared-voicemail"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js?v=voicemail"></script><script src="./staff-access.js?v=shared-voicemail"></script></body></html>
+</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=clinic-detail"></script><script src="./clinic-hours.js?v=clinic-detail"></script><script src="./app.js?v=hipaa-form"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=clinic-detail"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=clinic-detail"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=shared-voicemail"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js?v=voicemail"></script><script src="./staff-access.js?v=shared-voicemail"></script></body></html>

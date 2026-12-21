@@ -104,7 +104,7 @@ function createClinicContactEditor(client) {
   let revision = 0;
 
   function renderContacts() {
-    list.innerHTML = directory ? Object.keys(clinicLocations).map(id => directory.clinicsById.get(id)).map(clinic => `
+    list.innerHTML = directory ? [directory.clinicsById.get(managedClinicId())].filter(Boolean).map(clinic => `
       <article class="ds-card manage-clinic-contact">
         <div>
           <h4>${escapeHtml(clinic.name)}</h4>
@@ -115,6 +115,8 @@ function createClinicContactEditor(client) {
           aria-label="Edit ${escapeHtml(clinic.name)} contact">Edit</button>
       </article>`).join("") : "";
   }
+
+  clinicManagementPicker.addEventListener("change", renderContacts);
 
   list.addEventListener("click", (event) => {
     const edit = event.target.closest("[data-edit-clinic]");

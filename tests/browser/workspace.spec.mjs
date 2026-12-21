@@ -11,7 +11,9 @@ test('a manager can update the selected clinic and see the same contact across t
   const edit = page.getByRole('button', { name: 'Edit Chelsea contact' });
   await expect(edit).toBeHidden();
   await manage.click();
-  await expect(page.getByRole('button', { name: /^Edit .* contact$/ })).toHaveCount(4);
+  await page.getByLabel('Clinic to manage').selectOption('CHELSEA');
+  await expect(page.getByRole('button', { name: /^Edit .* contact$/ })).toHaveCount(1);
+  await expect(page.locator('#clinic-management-insurance-scope')).toContainText('New Hyde Park and Chelsea');
   await edit.click();
   const dialog = page.getByRole('dialog', { name: 'Edit clinic contact' });
   await expect(dialog.getByLabel('Phone number')).toHaveValue('212-555-0103');
@@ -47,6 +49,7 @@ test('clinic opening hours update both advisor displays and hide editing in advi
   await clinic(page, 'CHELSEA').click();
   await expect(page.locator('#fab-hours')).toContainText('Closed');
   await page.getByRole('link', { name: 'Manage clinic data' }).click();
+  await page.getByLabel('Clinic to manage').selectOption('CHELSEA');
   const edit = page.locator('[data-edit-clinic-hours="CHELSEA"]');
   await edit.click();
   const dialog = page.getByRole('dialog');
@@ -157,6 +160,7 @@ test('a manager can edit Chelsea IV ketamine pricing for the treatment guide', a
   await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
   await openWorkspace(page, 'dark');
   await page.getByRole('link', { name: 'Manage clinic data' }).click();
+  await page.getByLabel('Clinic to manage').selectOption('CHELSEA');
   const edit = page.getByRole('button', { name: 'Edit Chelsea prices' });
   await edit.click();
   const dialog = page.getByRole('dialog', { name: 'Edit Chelsea prices' });

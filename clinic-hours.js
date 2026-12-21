@@ -51,10 +51,10 @@ function createClinicHoursEditor(client) {
   let editing;
 
   function render() {
-    list.innerHTML = canEdit ? Object.keys(clinicLocations).filter(id => clinicSchedules.has(id)).map(id => {
+    list.innerHTML = canEdit ? [managedClinicId()].filter(id => clinicSchedules.has(id)).map(id => {
       const name = escapeHtml(clinicLocations[id].name);
       return `<button class="ds-button" type="button" data-edit-clinic-hours="${id}"
-        aria-label="Edit opening hours for ${name}">${name}</button>`;
+        aria-label="Edit opening hours for ${name}">Edit opening hours</button>`;
     }).join("") : "";
     status.textContent = canEdit && !list.children.length ? "Opening hours are unavailable for editing." : "";
   }
@@ -64,6 +64,8 @@ function createClinicHoursEditor(client) {
     save.disabled = saving;
     cancel.disabled = saving;
   }
+
+  clinicManagementPicker.addEventListener("change", render);
 
   list.addEventListener("click", event => {
     const button = event.target.closest("[data-edit-clinic-hours]");

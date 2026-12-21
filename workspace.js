@@ -99,6 +99,34 @@ function isWorkspaceViewAvailable(view) {
   return workspaceShell.dataset.mode !== "manager" || !advisorViews.has(view);
 }
 
+const clinicManagementPicker = document.querySelector("#clinic-management-picker");
+const clinicManagementInsurance = document.querySelector("#clinic-management-insurance-link");
+
+function managedClinicId() {
+  return clinicManagementPicker.value || selectedLocationId || Object.keys(clinicLocations)[0];
+}
+
+function refreshClinicManagementPicker() {
+  const id = managedClinicId();
+  clinicManagementPicker.replaceChildren(...Object.entries(clinicLocations)
+    .map(([key, clinic]) => new Option(clinic.name, key)));
+  clinicManagementPicker.value = id;
+  const state = clinicLocations[id].state;
+  const clinics = Object.values(clinicLocations).filter(clinic => clinic.state === state);
+  document.querySelector("#clinic-management-insurance-scope").textContent = clinics.length > 1
+    ? `These scheduling rules are shared by ${clinics.map(clinic => clinic.name).join(" and ")}.`
+    : "View and edit scheduling rules for this clinic.";
+}
+
+document.addEventListener("workspace-data-ready", refreshClinicManagementPicker);
+clinicManagementPicker.addEventListener("change", refreshClinicManagementPicker);
+clinicManagementInsurance.addEventListener("click", event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+  document.querySelector(`input[name="call-state"][value="${managedClinicId()}"]`).click();
+  document.querySelector("#insurance-search").value = "";
+  filterInsuranceItems();
+});
+
 function applyWorkspaceViewMode(mode) {
   workspaceShell.dataset.mode = mode;
   document.dispatchEvent(new Event("workspace-mode-change"));
