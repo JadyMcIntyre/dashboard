@@ -20,7 +20,7 @@
       { id: 3, name: 'Taylor', user_id: null, advisor_weekly_hours: [{ weekday: 1, starts_at: '09:15', ends_at: '17:30' }] }
     ],
     organization_contacts: {
-      fax: '212-555-0100', website_url: 'https://renue.example.test',
+      id: true, fax: '212-555-0100', website_url: 'https://renue.example.test',
       carecredit_url: 'https://carecredit.example.test', advance_care_url: 'https://advance-care.example.test',
       access_a_ride_url: 'https://transport.example.test', access_a_ride_phone: '212-555-0101'
     },
@@ -101,8 +101,9 @@
               data[table].push(row);
               return { data: { ...row }, error: null };
             }
-            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources', 'dashboard_insurance_rules', 'dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides'].includes(table) || !changes) return response;
-            const row = data[table].find(clinic =>
+            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources', 'dashboard_insurance_rules', 'dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides', 'organization_contacts', 'company_email_contacts'].includes(table) || !changes) return response;
+            const records = Array.isArray(data[table]) ? data[table] : [data[table]];
+            const row = records.find(clinic =>
               [...filters].every(([key, value]) => key === 'schedule' ? JSON.stringify(clinic[key]) === value : clinic[key] === value)
             );
             if (row) Object.assign(row, changes);

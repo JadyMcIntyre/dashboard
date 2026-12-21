@@ -77,6 +77,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
   const setStaffDirectory = createStaffDirectory(client);
   const setAdvisorInvitations = createAdvisorInvitations(client);
   const setAdvisorHoursOwner = createAdvisorHours(client);
+  const setSharedDetailsEditor = createSharedDetailsEditor(client);
   const setClinicContactEditor = createClinicContactEditor(client);
   const setTreatmentPricingEditor = createTreatmentPricingEditor(client);
   const setClinicHoursEditor = createClinicHoursEditor(client);
@@ -98,6 +99,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     templateEditors.setOwner(visibleUserId, viewRole);
     setAdvisorHoursOwner(visibleUserId, viewRole);
     setClinicContactEditor(visibleUserId, viewRole, clinicDirectory);
+    setSharedDetailsEditor(viewRole, clinicDirectory);
     setTreatmentPricingEditor(viewRole);
     setClinicHoursEditor(viewRole);
     resourceEditor.setRole(viewRole);
@@ -183,6 +185,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     setCommunityOwner(visibleUserId);
     setAdvisorHoursOwner(visibleUserId, data.role);
     setClinicContactEditor(visibleUserId, data.role, clinicDirectory);
+    setSharedDetailsEditor(data.role, clinicDirectory);
     setTreatmentPricingEditor(data.role, pricing);
     setClinicHoursEditor(data.role, schedules);
     resourceEditor.setRole(data.role);
@@ -249,6 +252,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     setStaffDirectory(null, null);
     setAdvisorInvitations(false);
     setClinicContactEditor(null);
+    setSharedDetailsEditor(null);
     setTreatmentPricingEditor(null, null);
     setClinicHoursEditor(null, new Map());
     resourceEditor.setRole(null);

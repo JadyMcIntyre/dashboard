@@ -470,3 +470,21 @@
 #guide-editor textarea { padding-block: var(--ds-2); resize: vertical; }
 #guide-editor [role="status"]:empty { display: none; }
 .guide-editor-preview { padding: var(--ds-3); white-space: pre-wrap; }
+
+.shared-details { margin-top: var(--ds-4); }
+.shared-details-list { display: grid; gap: var(--ds-2); margin-block: var(--ds-3); }
+.shared-details-list > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: var(--ds-3);
+  border-bottom: 1px solid var(--ds-border);
+  padding-block: var(--ds-2);
+}
+.shared-details-list dd { overflow-wrap: anywhere; }
+#shared-details-editor form { display: grid; gap: var(--ds-3); margin-top: var(--ds-3); }
+#shared-details-editor [role="status"]:empty { display: none; }
+@media (max-width: 660px) {
+  .shared-details-list > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .shared-details-list dt { grid-column: 1 / -1; }
+}

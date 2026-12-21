@@ -722,3 +722,24 @@ test('managers can preview and save treatment guide content for advisor search',
   await page.getByRole('option', { name: /IV ketamine/ }).click();
   await expect(page.locator('#treatment-guide-content')).toContainText('Updated scheduling reference');
 });
+
+test('shared detail edits reach advisor contacts and resource links', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'manage-clinic-data-title');
+  await page.getByRole('button', { name: 'Edit Company website' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Company website').fill('https://updated.example.test');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole('button', { name: 'Edit Intake support' }).click();
+  await dialog.getByLabel('Email address').fill('updated-intake@example.test');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toBeHidden();
+
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await page.getByRole('link', { name: 'Hours & contacts' }).click();
+  await page.locator('#company-emails summary').click();
+  await expect(page.getByRole('link', { name: 'updated-intake@example.test' })).toBeVisible();
+  await page.getByRole('link', { name: 'Resources', exact: true }).click();
+  await expect(page.locator('#resources-list a[href="https://updated.example.test"]')).toBeVisible();
+});
