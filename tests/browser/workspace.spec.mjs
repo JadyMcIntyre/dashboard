@@ -704,3 +704,21 @@ test('managers can add, archive and restore a clinic across the workspace', asyn
   await page.locator('#workspace-search').fill('Test Clinic');
   await expect(page.getByRole('option', { name: /Test Clinic.*Hours/ })).toBeVisible();
 });
+
+test('managers can preview and save treatment guide content for advisor search', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'treatment-title');
+  await page.getByRole('button', { name: 'Edit treatment guide' }).click();
+  const editor = page.getByRole('dialog', { name: 'Edit IV ketamine guide' });
+  await editor.getByLabel('Summary').fill('Updated scheduling reference');
+  await editor.getByText('Preview guide content').click();
+  await expect(editor.locator('.guide-editor-preview')).toContainText('Updated scheduling reference');
+  await editor.getByRole('button', { name: 'Save guide' }).click();
+  await expect(editor).toBeHidden();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.getByRole('button', { name: 'Edit treatment guide' })).toBeHidden();
+  await page.getByRole('button', { name: 'Search workspace' }).click();
+  await page.locator('#workspace-search').fill('Updated scheduling reference');
+  await page.getByRole('option', { name: /IV ketamine/ }).click();
+  await expect(page.locator('#treatment-guide-content')).toContainText('Updated scheduling reference');
+});

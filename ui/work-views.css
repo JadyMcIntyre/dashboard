@@ -463,3 +463,10 @@
   gap: var(--ds-3);
   margin-bottom: var(--ds-3);
 }
+
+#guide-management:not([hidden]) { margin-bottom: var(--ds-3); }
+#guide-editor { width: min(640px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+#guide-editor form, #guide-editor fieldset, .guide-editor-preview { display: grid; gap: var(--ds-3); }
+#guide-editor textarea { padding-block: var(--ds-2); resize: vertical; }
+#guide-editor [role="status"]:empty { display: none; }
+.guide-editor-preview { padding: var(--ds-3); white-space: pre-wrap; }

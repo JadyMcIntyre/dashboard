@@ -1,0 +1,129 @@
+const defaultTreatmentGuides = structuredClone(treatmentGuides);
+
+function createTreatmentGuideEditor(client) {
+  const controls = document.querySelector("#guide-management");
+  const dialog = document.querySelector("#guide-editor");
+  const form = dialog.querySelector("form");
+  const fields = form.querySelector("fieldset");
+  const preview = dialog.querySelector(".guide-editor-preview");
+  const status = form.querySelector("[role=status]");
+  const save = form.querySelector('[type="submit"]');
+  const cancel = form.querySelector("[data-cancel-guide]");
+  let catalog = null;
+  let role = null;
+  let selected;
+  let readDraft;
+
+  function refresh() {
+    controls.hidden = !catalog || !["manager", "owner"].includes(role);
+  }
+
+  document.querySelector("#guide-edit").addEventListener("click", () => {
+    if (controls.hidden || save.disabled) return;
+    selected = treatmentGuides.find(guide => guide.id === selectedTreatmentGuide);
+    fields.replaceChildren();
+    function field(label, value, multiline = false) {
+      const wrapper = document.createElement("label");
+      wrapper.className = "ds-field";
+      wrapper.textContent = label;
+      const input = document.createElement(multiline ? "textarea" : "input");
+      input.className = "ds-input";
+      input.value = value;
+      input.required = true;
+      input.maxLength = multiline ? 4000 : 160;
+      if (multiline) input.rows = 3;
+      wrapper.append(input);
+      fields.append(wrapper);
+      return input;
+    }
+    const summary = field("Summary", selected.summary, true);
+    const facts = selected.facts.map(([label, value]) => [label,
+      selected.id === "ivk" && label === "Pricing" ? null : field(label, value)]);
+    const sections = selected.sections.map(([title, body], index) => [
+      field(`Section ${index + 1} heading`, title), field(`Section ${index + 1} text`, body, true)
+    ]);
+    const note = selected.id === "ivk" ? null : field("At-a-glance note", selected.note, true);
+    readDraft = () => ({
+      summary: summary.value.trim(),
+      facts: facts.map(([label, input], index) => [label, input ? input.value.trim() : selected.facts[index][1]]),
+      sections: sections.map(pair => pair.map(input => input.value.trim())),
+      note: note ? note.value.trim() : selected.note
+    });
+    dialog.querySelector("h3").textContent = `Edit ${selected.name} guide`;
+    status.textContent = "";
+    renderPreview();
+    dialog.showModal();
+  });
+
+  function renderPreview() {
+    const { summary, facts, sections, note } = readDraft();
+    preview.innerHTML = `<p>${escapeHtml(summary)}</p><dl class="guide-facts">${facts
+      .filter(([label]) => selected.id !== "ivk" || label !== "Pricing").map(renderGuideFact).join("")}</dl>
+      ${selected.id === "ivk" ? "" : `<p>${escapeHtml(note)}</p>`}${sections.map(([title, body]) =>
+        `<h4>${escapeHtml(title)}</h4><p>${escapeHtml(body)}</p>`).join("")}`;
+  }
+
+  form.addEventListener("input", renderPreview);
+  cancel.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("cancel", event => { if (save.disabled) event.preventDefault(); });
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (controls.hidden || save.disabled) return;
+    const current = catalog;
+    const id = selected.id;
+    const content = readDraft();
+    if (![content.summary, content.note, ...content.facts.flat(), ...content.sections.flat()].every(Boolean)) {
+      status.textContent = "Complete each field before saving.";
+      return;
+    }
+    const original = current.get(id);
+    save.disabled = cancel.disabled = fields.disabled = true;
+    status.textContent = "Saving…";
+    try {
+      const table = client.from("dashboard_treatment_guides");
+      const query = original
+        ? table.update({ content, revision: original.revision + 1 }).eq("guide_id", id).eq("revision", original.revision)
+        : table.insert({ guide_id: id, content });
+      const { data, error } = await query.select("guide_id,content,revision").maybeSingle();
+      if (current !== catalog) return;
+      if (error || !data) {
+        status.textContent = error && error.code !== "23505"
+          ? "Could not save the guide. Try again."
+          : "This guide changed. Reload the dashboard and try again.";
+        return;
+      }
+      current.set(id, data);
+      Object.assign(selected, data.content);
+      dialog.close();
+      renderTreatmentGuide();
+      showToast("Treatment guide saved.");
+    } catch {
+      if (dialog.open) status.textContent = "Could not save the guide. Try again.";
+    } finally {
+      save.disabled = cancel.disabled = fields.disabled = false;
+    }
+  });
+
+  return {
+    async fetchCatalog() {
+      try {
+        const { data, error } = await client.from("dashboard_treatment_guides").select("guide_id,content,revision");
+        return error ? null : data;
+      } catch {
+        return null;
+      }
+    },
+    setCatalog(rows) {
+      catalog = rows && new Map(rows.map(row => [row.guide_id, row]));
+      treatmentGuides.forEach((guide, index) => Object.assign(guide, defaultTreatmentGuides[index], catalog?.get(guide.id)?.content));
+      renderTreatmentGuide();
+      refresh();
+    },
+    setRole(nextRole) {
+      role = nextRole;
+      refresh();
+      if (controls.hidden && dialog.open) dialog.close();
+    }
+  };
+}
