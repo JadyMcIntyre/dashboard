@@ -132,3 +132,22 @@ function createFinancingEditor(client) {
   });
   return createGuidanceEditor(client, "dashboard_financing", cards);
 }
+
+function createTravelEditor(client) {
+  const policy = document.querySelector(".transport-policy");
+  const cards = [{
+    key: "policy", title: "transport policy", host: document.querySelector(".travel-panel .section-heading"),
+    labels: ["Introduction", "Safety notice", "Instructions"],
+    nodes: [document.querySelector(".travel-description"), policy.querySelector("strong"), policy.lastChild]
+  }];
+  for (const [key, selector] of [["access", "#transport-support-title"], ["mass", "#mass-transport-title"]]) {
+    const heading = document.querySelector(selector);
+    const host = heading.closest("aside").querySelector(".transport-support-details");
+    cards.push({
+      key, host, title: heading.textContent,
+      labels: ["Coverage", "Eligibility", "Booking instructions"],
+      nodes: [heading.parentElement.querySelector(".transport-area"), ...host.querySelectorAll("p")]
+    });
+  }
+  return createGuidanceEditor(client, "dashboard_travel", cards);
+}

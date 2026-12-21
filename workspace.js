@@ -256,7 +256,7 @@ function buildWorkspaceSearchEntries() {
     const email = row.querySelector("a").textContent;
     add(label, email, `company email ${email}`, "hours-title", { companyEmail: true });
   });
-  add("Travel & transport", "Directions · Access-A-Ride · MASS", "transport travel route address ZIP car public transit disability access-a-ride MASS Medicaid insurance patients only", "travel-title");
+  add("Travel & transport", "Directions · Access-A-Ride · MASS", "transport travel route address ZIP car public transit " + Array.from(document.querySelectorAll(".transport-policy, .transport-support, .travel-description"), element => element.textContent).join(" "), "travel-title");
   add("Financing options", "CareCredit · Advance Care · HSA · FSA", financingContentContainer.textContent, "financing-title");
   vitaminMenu.forEach((item) => add(item.name, `NJ vitamins · $${item.price}`, `${item.summary} ${item.ingredients.join(" ")} ${item.benefits.join(" ")}`, "vitamins-title", { vitaminQuery: item.name, clinic: "NJ" }));
   return entries;

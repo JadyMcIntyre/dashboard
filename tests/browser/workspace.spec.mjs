@@ -778,4 +778,23 @@ test('manager edits financing guidance twice as plain text', async ({ page }) =>
     await dialog.getByText('Save guidance').click();
     await expect(page.getByText(value, { exact: false }).first()).toBeVisible();
   }
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(edit).toBeHidden();
+  await expect(page.getByText('<b>Updated</b>').first()).toBeVisible();
+});
+
+test('manager edits travel guidance twice as plain text', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'travel-title');
+  const edit = page.getByRole('button', { name: 'Edit Access-A-Ride', exact: true });
+  const dialog = page.getByRole('dialog');
+  for (const value of ['First draft', '<b>Updated</b>']) {
+    await edit.click();
+    await dialog.getByLabel('Coverage').fill(value);
+    await dialog.getByText('Save guidance').click();
+    await expect(page.getByText(value, { exact: false }).first()).toBeVisible();
+  }
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(edit).toBeHidden();
+  await expect(page.getByText('<b>Updated</b>').first()).toBeVisible();
 });
