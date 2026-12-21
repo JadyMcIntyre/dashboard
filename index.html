@@ -372,9 +372,20 @@
     <div class="template-toolbar">
       <button class="ds-button" data-variant="primary" type="submit">Save resource</button>
       <button class="ds-button" type="button" data-cancel-resource>Cancel</button>
-      <button class="ds-button" type="button" data-toggle-resource-archive hidden>Archive resource</button>
+    </div>
+    <div class="resource-visibility" hidden>
+      <p></p>
+      <button class="ds-button" type="button" data-toggle-resource-archive>Archive resource</button>
     </div>
   </form>
+</dialog>
+<dialog class="ds-dialog" id="resource-confirm" aria-labelledby="resource-question" aria-describedby="resource-impact">
+  <h3 id="resource-question"></h3>
+  <p id="resource-impact"></p>
+  <div class="template-toolbar">
+    <button class="ds-button" type="button" autofocus>Keep editing</button>
+    <button class="ds-button" type="button" data-confirm-visibility></button>
+  </div>
 </dialog>
 </section>
 <section aria-label="Financing Options" aria-labelledby="financing-title" class="panel workspace-panel ds-work-view" data-workspace-view="financing-title" hidden=""><div class="section-heading"><div>

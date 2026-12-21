@@ -494,3 +494,15 @@
 #vitamin-editor form, #vitamin-editor-preview { margin-top: var(--ds-3); }
 #vitamin-editor textarea { padding-block: var(--ds-2); resize: vertical; }
 #vitamin-editor [role="status"]:empty { display: none; }
+
+#resource-editor .resource-visibility:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-3);
+  border-top: 1px solid var(--ds-border);
+  padding-top: var(--ds-4);
+}
+.resource-visibility p { flex: 1 1 240px; font-size: var(--ds-type-small); }
+#resource-confirm p { margin-block: var(--ds-4); }
+#resource-confirm h3 { overflow-wrap: anywhere; }

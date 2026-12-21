@@ -530,6 +530,7 @@ test('managers can add resources, archive them from search, and restore them', a
 
   await page.getByRole('button', { name: 'Edit resource' }).click();
   await page.getByRole('button', { name: 'Archive resource' }).click();
+  await page.locator('#resource-confirm').getByRole('button', { name: 'Archive resource' }).click();
   await expect(heading).toBeHidden();
   await page.getByRole('button', { name: 'Search workspace' }).click();
   await page.locator('#workspace-search').fill('Scheduling checklist');
@@ -540,6 +541,7 @@ test('managers can add resources, archive them from search, and restore them', a
   await expect(heading).toBeVisible();
   await page.getByRole('button', { name: 'Manage archived resource' }).click();
   await page.getByRole('button', { name: 'Restore resource' }).click();
+  await page.locator('#resource-confirm').getByRole('button', { name: 'Restore resource' }).click();
   await expect(heading).toBeHidden();
   await page.getByRole('button', { name: 'Show active' }).click();
   await expect(heading).toBeVisible();
@@ -797,4 +799,36 @@ test('manager edits travel guidance twice as plain text', async ({ page }) => {
   await page.getByLabel('Workspace view').selectOption('advisor');
   await expect(edit).toBeHidden();
   await expect(page.getByText('<b>Updated</b>').first()).toBeVisible();
+});
+
+test('archive keeps the resource draft through cancellation and a failed write', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.fixtureStaffRole = 'manager';
+    window.fixtureFailedWrite = 'dashboard_resources';
+    window.fixtureDashboardResources = [{
+      id: 1, revision: 0, title: 'Original', category: 'Forms', url: 'https://example.test', note: '', stage: '', format: ''
+    }];
+  });
+  await openWorkspace(page, 'light', 'resources-title');
+  await page.getByRole('button', { name: 'Edit resource' }).click();
+  const editor = page.locator('#resource-editor');
+  const archive = editor.getByRole('button', { name: 'Archive resource' });
+  const confirmation = page.locator('#resource-confirm');
+  await editor.getByLabel('Title').fill('Draft');
+  await archive.click();
+  await expect(confirmation).toContainText('staff search');
+  await expect(confirmation.getByText('Keep editing')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(archive).toBeFocused();
+  await page.keyboard.press('Enter');
+  await confirmation.getByText('Discard edits and archive').click();
+  await expect(editor.getByRole('status')).toContainText('Could not save');
+  await expect(editor.getByLabel('Title')).toHaveValue('Draft');
+  await expect(archive).toBeFocused();
+  await page.evaluate(() => { window.fixtureFailedWrite = null; });
+  await archive.click();
+  await confirmation.getByText('Discard edits and archive').click();
+  await expect(page.getByRole('button', { name: 'Show archived' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Original', exact: true })).toBeVisible();
 });

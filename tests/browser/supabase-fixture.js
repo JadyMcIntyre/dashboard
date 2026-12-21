@@ -93,6 +93,7 @@
             return { error: null };
           },
           async maybeSingle() {
+            if ((changes || insert) && window.fixtureFailedWrite === table) return { data: null, error: { code: "fixture" } };
             if (['dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides', 'dashboard_financing', 'dashboard_travel', 'dashboard_vitamin_menu'].includes(table) && insert) {
               const row = { revision: 0, ...insert };
               data[table].push(row);

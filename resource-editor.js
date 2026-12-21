@@ -5,6 +5,11 @@ function createResourceEditor(client) {
   const save = form.querySelector('[type="submit"]');
   const cancel = form.querySelector("[data-cancel-resource]");
   const archive = form.querySelector("[data-toggle-resource-archive]");
+  const visibility = archive.parentElement;
+  const confirmation = document.querySelector("#resource-confirm");
+  const proceed = confirmation.querySelector("[data-confirm-visibility]");
+  const snapshot = () => JSON.stringify([...new FormData(form)]);
+  let initialDraft;
   const actions = document.querySelector("#resource-management-actions");
   const addResource = document.querySelector("#resource-add");
   const archivedResources = document.querySelector("#resource-archived");
@@ -46,7 +51,11 @@ function createResourceEditor(client) {
       if (resource) form.elements[name].value = resource[name] || "";
     }
     form.elements.link.value = resource?.url || "";
-    archive.hidden = !lifecycleEnabled || !resource;
+    initialDraft = snapshot();
+    visibility.querySelector("p").textContent = resource?.archived
+      ? "Restore this resource to the active list and staff search."
+      : "Archiving removes this resource from the active list and staff search.";
+    visibility.hidden = !lifecycleEnabled || !resource;
     archive.textContent = resource?.archived ? "Restore resource" : "Archive resource";
     status.textContent = "";
     dialog.showModal();
@@ -70,6 +79,7 @@ function createResourceEditor(client) {
     const currentCatalog = catalog;
     const columns = lifecycleEnabled ? fields + ",archived" : fields;
     save.disabled = cancel.disabled = archive.disabled = true;
+    for (const input of form.querySelectorAll("input, textarea, select")) input.disabled = true;
     status.textContent = "Saving…";
     try {
       const table = client.from("dashboard_resources");
@@ -98,15 +108,31 @@ function createResourceEditor(client) {
     } catch {
       if (dialog.open) status.textContent = "Could not save the resource. Try again.";
     } finally {
+      for (const input of form.querySelectorAll("input, textarea, select")) input.disabled = false;
       save.disabled = cancel.disabled = archive.disabled = false;
+      if (dialog.open) (changes.archived === undefined ? save : archive).focus();
     }
   }
 
   archive.addEventListener("click", () => {
     if (!selected || !lifecycleEnabled) return;
-    const archived = !selected.archived;
-    void saveResource({ archived }, archived ? "Resource archived." : "Resource restored.");
+    const dirty = snapshot() !== initialDraft;
+    const action = selected.archived ? "Restore" : "Archive";
+    confirmation.querySelector("h3").textContent = action + " “" + selected.title + "”?";
+    confirmation.querySelector("p").textContent = visibility.querySelector("p").textContent +
+      (selected.archived ? "" : " To restore it, choose Show archived, then Manage archived resource.") +
+      (dirty ? " Your unsaved edits will be discarded. To keep them, return to the editor and save first." : "");
+    proceed.textContent = dirty ? "Discard edits and " + action.toLowerCase() : action + " resource";
+    confirmation.showModal();
   });
+
+  confirmation.querySelector("[autofocus]").onclick = () => confirmation.close();
+  dialog.addEventListener("close", () => confirmation.close());
+  proceed.onclick = () => {
+    confirmation.close();
+    const archived = !selected.archived;
+    void saveResource({ archived }, archived ? "Resource archived. Choose Show archived to restore it." : "Resource restored.");
+  };
 
   form.addEventListener("submit", event => {
     event.preventDefault();
