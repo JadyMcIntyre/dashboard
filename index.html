@@ -541,6 +541,25 @@
 </div>
 <div class="menu-results-bar"><p id="menu-count" role="status"></p><div class="menu-results-actions"><span>Prices in USD</span><button aria-pressed="false" class="ds-button" id="menu-expand" type="button">Expand descriptions</button></div></div>
 <div class="vitamin-grid" id="vitamin-grid"></div>
+<dialog class="ds-dialog" id="vitamin-editor" aria-labelledby="vitamin-editor-title">
+  <h3 id="vitamin-editor-title">Edit menu item</h3>
+  <form>
+    <fieldset aria-label="Menu item details">
+      <label class="ds-field">Name<input class="ds-input" name="name" maxlength="160" required/></label>
+      <label class="ds-field">Price (USD)<input class="ds-input" type="number" name="price" min="0.01" max="999999.99" step="0.01" required/></label>
+      <label class="ds-field">Summary<textarea class="ds-input" name="summary" maxlength="1000" rows="2" required></textarea></label>
+      <p class="view-description" id="vitamin-list-help">Enter one ingredient or benefit per line.</p>
+      <label class="ds-field">Ingredients<textarea class="ds-input" name="ingredients" maxlength="4000" rows="3" aria-describedby="vitamin-list-help"></textarea></label>
+      <label class="ds-field">Benefits<textarea class="ds-input" name="benefits" maxlength="4000" rows="3" aria-describedby="vitamin-list-help"></textarea></label>
+    </fieldset>
+    <details><summary>Preview menu item</summary><div id="vitamin-editor-preview"></div></details>
+    <p role="status"></p>
+    <div class="template-toolbar">
+      <button class="ds-button" data-variant="primary" type="submit">Save item</button>
+      <button class="ds-button" type="button" data-cancel-vitamin>Cancel</button>
+    </div>
+  </form>
+</dialog>
 <div class="menu-empty" hidden="" id="menu-empty"><h2>No matching options</h2><p>Try another name, ingredient or category.</p><button class="button-secondary ds-button" id="menu-reset" type="button">Show the full menu</button></div>
 <aside class="menu-source-note"><strong>Vitamins &amp; IV treatment information.</strong><p>Confirm treatment suitability, dosage and infusion time with the clinician.</p>
 <details><summary>View original brochure pages</summary><div class="brochure-links"><a href="./resources/vitamins/brochure-1.png" rel="noopener" target="_blank">Shots ↗</a><a href="./resources/vitamins/brochure-2.png" rel="noopener" target="_blank">Recovery, hydration &amp; add-on ↗</a><a href="./resources/vitamins/brochure-3.png" rel="noopener" target="_blank">NAD+, migraine &amp; alpha lipoic acid ↗</a><a href="./resources/vitamins/brochure-4.png" rel="noopener" target="_blank">Immunity, beauty &amp; Myer’s ↗</a></div></details>
@@ -613,4 +632,4 @@
 </div>
 </form>
 </div>
-</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=clinic-profile"></script><script src="./clinic-hours.js?v=clinic-lifecycle"></script><script src="./app.js?v=clinic-profile"></script><script src="./vitamins.js?v=workspace-components"></script><script src="./treatment-pricing.js?v=clinic-lifecycle"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=clinic-lifecycle"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=clinic-lifecycle"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js?v=clinic-lifecycle"></script><script src="./treatment-guide-editor.js"></script><script src="./shared-details.js"></script><script src="./staff-access.js?v=shared-details"></script></body></html>
+</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=clinic-profile"></script><script src="./clinic-hours.js?v=clinic-lifecycle"></script><script src="./app.js?v=clinic-profile"></script><script src="./vitamins.js?v=menu-editor"></script><script src="./treatment-pricing.js?v=clinic-lifecycle"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=clinic-lifecycle"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=clinic-lifecycle"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js?v=clinic-lifecycle"></script><script src="./treatment-guide-editor.js"></script><script src="./shared-details.js"></script><script src="./vitamin-editor.js"></script><script src="./staff-access.js?v=vitamin-editor"></script></body></html>

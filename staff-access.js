@@ -84,6 +84,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
   const resourceEditor = createResourceEditor(client);
   const insuranceEditor = createInsuranceEditor(client);
   const sharedMessages = createSharedTemplateEditor(client, "message");
+  const vitaminEditor = createVitaminEditor(client);
   const guideEditor = createTreatmentGuideEditor(client);
   const sharedVoicemails = createSharedTemplateEditor(client, "voicemail");
   let clinicDirectory = null;
@@ -107,6 +108,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     sharedMessages.setRole(viewRole);
     sharedVoicemails.setRole(viewRole);
     guideEditor.setRole(viewRole);
+    vitaminEditor.setRole(viewRole);
     setStaffDirectory(viewRole, visibleUserId);
     setAdvisorInvitations(mode === "manager");
     applyWorkspaceViewMode(mode);
@@ -163,8 +165,8 @@ if (!window.supabase || !window.renueSupabaseConfig) {
       return;
     }
 
-    const [directory, pricing, schedules, resourceCatalog, insuranceCatalog, sharedMessageCatalog, sharedVoicemailCatalog, guideCatalog] = await Promise.all([
-      fetchContactDirectory(client), fetchIvkPricing(client), fetchClinicSchedules(client), resourceEditor.fetchCatalog(), insuranceEditor.fetchCatalog(), sharedMessages.fetchCatalog(), sharedVoicemails.fetchCatalog(), guideEditor.fetchCatalog()
+    const [directory, pricing, schedules, resourceCatalog, insuranceCatalog, sharedMessageCatalog, sharedVoicemailCatalog, guideCatalog, vitaminCatalog] = await Promise.all([
+      fetchContactDirectory(client), fetchIvkPricing(client), fetchClinicSchedules(client), resourceEditor.fetchCatalog(), insuranceEditor.fetchCatalog(), sharedMessages.fetchCatalog(), sharedVoicemails.fetchCatalog(), guideEditor.fetchCatalog(), vitaminEditor.fetchCatalog()
     ]);
     if (currentRevision !== revision) return;
     await workspaceInitialisation;
@@ -176,6 +178,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     sharedMessages.setCatalog(sharedMessageCatalog);
     sharedVoicemails.setCatalog(sharedVoicemailCatalog);
     guideEditor.setCatalog(guideCatalog);
+    vitaminEditor.setCatalog(vitaminCatalog);
 
     const role = data.role.charAt(0).toUpperCase() + data.role.slice(1);
     visibleUserId = session.user.id;
@@ -193,6 +196,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     sharedMessages.setRole(data.role);
     sharedVoicemails.setRole(data.role);
     guideEditor.setRole(data.role);
+    vitaminEditor.setRole(data.role);
     managerRole = ["manager", "owner"].includes(data.role) ? data.role : null;
     workspaceViewControl.hidden = !managerRole;
     setStaffDirectory(data.role, visibleUserId);
@@ -265,6 +269,8 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     sharedVoicemails.setCatalog(null);
     guideEditor.setRole(null);
     guideEditor.setCatalog(null);
+    vitaminEditor.setRole(null);
+    vitaminEditor.setCatalog(null);
     clinicDirectory = null;
     closeAppointmentModal(null);
     workspace.hidden = true;

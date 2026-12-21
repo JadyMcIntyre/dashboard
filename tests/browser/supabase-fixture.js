@@ -8,6 +8,7 @@
     dashboard_shared_messages: [],
     dashboard_shared_voicemails: [],
     dashboard_treatment_guides: [],
+    dashboard_vitamin_menu: [],
     dashboard_resources: window.fixtureDashboardResources || [],
     dashboard_insurance_rules: window.fixtureInsuranceRules || [],
     staff_accounts: [
@@ -90,7 +91,7 @@
             return { error: null };
           },
           async maybeSingle() {
-            if (['dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides'].includes(table) && insert) {
+            if (['dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides', 'dashboard_vitamin_menu'].includes(table) && insert) {
               const row = { revision: 0, ...insert };
               data[table].push(row);
               return { data: { ...row }, error: null };
@@ -101,7 +102,7 @@
               data[table].push(row);
               return { data: { ...row }, error: null };
             }
-            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources', 'dashboard_insurance_rules', 'dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides', 'organization_contacts', 'company_email_contacts'].includes(table) || !changes) return response;
+            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources', 'dashboard_insurance_rules', 'dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides', 'organization_contacts', 'company_email_contacts', 'dashboard_vitamin_menu'].includes(table) || !changes) return response;
             const records = Array.isArray(data[table]) ? data[table] : [data[table]];
             const row = records.find(clinic =>
               [...filters].every(([key, value]) => key === 'schedule' ? JSON.stringify(clinic[key]) === value : clinic[key] === value)

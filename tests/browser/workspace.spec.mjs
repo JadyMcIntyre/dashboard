@@ -743,3 +743,26 @@ test('shared detail edits reach advisor contacts and resource links', async ({ p
   await page.getByRole('link', { name: 'Resources', exact: true }).click();
   await expect(page.locator('#resources-list a[href="https://updated.example.test"]')).toBeVisible();
 });
+
+test('Managers can preview and save an IV catalog item for Advisor view and search', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'vitamins-title');
+  await page.getByRole('button', { name: 'Edit Immunity', exact: true }).click();
+  const editor = page.getByRole('dialog', { name: 'Edit Immunity' });
+  await editor.getByLabel('Name', { exact: true }).fill('Updated Immunity');
+  await editor.getByLabel('Price (USD)').fill('205.50');
+  await editor.getByLabel('Summary').fill('Updated catalog summary');
+  await editor.getByLabel('Ingredients').fill('Example ingredient');
+  await editor.getByLabel('Benefits').fill('Example benefit');
+  await editor.getByText('Preview menu item').click();
+  await expect(editor.locator('#vitamin-editor-preview')).toContainText('Example ingredient');
+  await editor.getByRole('button', { name: 'Save item' }).click();
+  await expect(editor).toBeHidden();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.getByRole('button', { name: 'Edit Updated Immunity', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Search workspace' }).click();
+  await page.locator('#workspace-search').fill('Example benefit');
+  await page.getByRole('option', { name: /Updated Immunity/ }).click();
+  await expect(page.locator('#vitamin-grid')).toContainText('Updated Immunity');
+  await expect(page.locator('#vitamin-grid')).toContainText('Updated catalog summary');
+});
