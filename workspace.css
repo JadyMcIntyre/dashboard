@@ -160,7 +160,7 @@
 .treatment-guide-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .treatment-guide-tabs [aria-pressed="true"] { background: var(--ui-button); color: var(--ui-button-text); border-color: var(--ui-button); }
 .guide-heading h3 { font-size: 1.5rem; letter-spacing: -.04em; font-weight: 500; }
-.guide-heading > div > p:last-child { margin-top: 8px; font-size: .85rem; color: var(--muted); line-height: 1.7; }
+.guide-heading > div > p:last-of-type { margin-top: 8px; font-size: .85rem; color: var(--muted); line-height: 1.7; }
 .guide-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 22px 0; }
 .guide-facts > div { background: var(--ui-subtle); border: 1px solid var(--line); padding: 16px; border-radius: 10px; }
 .guide-facts dt { font-size: .67rem; color: var(--muted); margin-bottom: 10px; }

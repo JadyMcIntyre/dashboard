@@ -76,7 +76,7 @@
 .guide-emblem .ds-icon { width: 22px; height: 22px; }
 .guide-heading .script-reading-label { margin: 0 0 4px; color: var(--ds-accent); font: 650 var(--ds-type-small)/1.4 var(--ds-font); letter-spacing: 0; text-transform: none; }
 .guide-layout .guide-heading h3 { font: 690 clamp(1.65rem, 2.55vw, 2.3rem)/1.1 var(--ds-font); letter-spacing: -.048em; }
-.guide-layout .guide-heading > div > p:last-child { color: var(--ds-muted); font: 400 14px/1.5 var(--ds-font); margin-top: 5px; }
+.guide-layout .guide-heading > div > p:last-of-type { color: var(--ds-muted); font: 400 14px/1.5 var(--ds-font); margin-top: 5px; }
 
 .guide-quick-reference {
   grid-area: facts;
