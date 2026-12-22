@@ -157,7 +157,14 @@
   <h3 id="insurance-editor-title">Edit insurance rules</h3>
   <form aria-describedby="insurance-editor-scope">
     <p class="view-description" id="insurance-editor-scope"></p>
-    <fieldset class="insurance-board" aria-label="Scheduling categories"></fieldset>
+    <section id="insurance-duplicates" aria-labelledby="insurance-duplicates-title" hidden>
+      <h4 id="insurance-duplicates-title">Duplicate insurers</h4>
+      <p>Choose a row to rename or remove an entry. Keep each insurer only once.</p>
+      <ul></ul>
+    </section>
+    <div class="insurance-scroll">
+      <fieldset class="insurance-board" aria-label="Scheduling categories"></fieldset>
+    </div>
     <p role="status"></p>
     <div class="template-toolbar">
       <button class="ds-button" data-variant="primary" type="submit">Save insurance rules</button>

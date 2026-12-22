@@ -14,16 +14,61 @@ function createInsuranceEditor(client) {
   let role = null;
   let original = null;
   let draft = null;
-  let activeRule = null;
+  const duplicates = form.querySelector("#insurance-duplicates");
+  const inputs = new Map();
+  let validating = false;
+
+  function showDuplicates() {
+    const groups = new Map();
+    for (const [key, lane] of inputs) {
+      lane.forEach((input, index) => {
+        input.removeAttribute("aria-invalid");
+        const name = input.value.trim();
+        if (!name) return;
+        const normalized = name.toLocaleLowerCase();
+        if (!groups.has(normalized)) groups.set(normalized, []);
+        groups.get(normalized).push({ name, key, index, input });
+      });
+    }
+
+    const list = duplicates.querySelector("ul");
+    list.replaceChildren();
+    for (const entries of groups.values()) {
+      if (entries.length < 2) continue;
+      const row = document.createElement("li");
+      const title = document.createElement("strong");
+      title.textContent = entries[0].name;
+      row.append(title);
+      for (const { key, index, input } of entries) {
+        const location = insuranceRuleLabels[key] + " · Row " + (index + 1);
+        const jump = document.createElement("button");
+        jump.type = "button";
+        jump.textContent = location;
+        jump.setAttribute("aria-label", entries[0].name + ", " + location);
+        jump.addEventListener("click", () => {
+          input.focus({ preventScroll: true });
+          input.closest("li").scrollIntoView({ block: "center", inline: "nearest" });
+        });
+        input.setAttribute("aria-invalid", "true");
+        row.append(jump);
+      }
+      list.append(row);
+    }
+    duplicates.hidden = !list.childElementCount;
+    return !duplicates.hidden;
+  }
 
   function refresh() {
     actions.hidden = !catalog.has(selectedState) || !["manager", "owner"].includes(role);
   }
 
   function renderBoard(focusCard) {
+    inputs.clear();
     const categories = labels.filter(([key]) => key !== "outOfNetworkWithBenefits" || original.state === "NY");
     let nextFocus = null;
     board.replaceChildren(...categories.map(([key, label]) => {
+      const laneInputs = [];
+      inputs.set(key, laneInputs);
       const lane = document.createElement("section");
       lane.className = "insurance-board-lane";
       const heading = document.createElement("h4");
@@ -34,6 +79,7 @@ function createInsuranceEditor(client) {
         card.className = "insurance-board-card";
         const name = document.createElement("input");
         name.className = "ds-input";
+        laneInputs.push(name);
         name.value = insurer;
         name.maxLength = 160;
         name.required = true;
@@ -53,6 +99,11 @@ function createInsuranceEditor(client) {
         remove.setAttribute("aria-label", insurer ? `Remove ${insurer}` : "Remove new insurer");
         name.addEventListener("input", () => {
           draft[key][index] = name.value;
+          const current = name.value.trim();
+          move.setAttribute("aria-label", current ? "Move " + current : "Move new insurer");
+          remove.setAttribute("aria-label", current ? "Remove " + current : "Remove new insurer");
+          name.setAttribute("aria-label", current ? "Insurer name for " + current : "New insurer name");
+          if (validating) showDuplicates();
         });
         move.addEventListener("change", () => {
           const destination = move.value;
@@ -88,6 +139,7 @@ function createInsuranceEditor(client) {
       lane.append(heading, add, list);
       return lane;
     }));
+    if (validating) showDuplicates();
     nextFocus?.focus();
   }
 
@@ -98,10 +150,13 @@ function createInsuranceEditor(client) {
     if (actions.hidden || save.disabled) return;
     original = catalog.get(selectedState);
     draft = structuredClone(original.rules);
+    validating = false;
+    duplicates.hidden = true;
     renderBoard();
     document.querySelector("#insurance-editor-scope").textContent = `Applies to ${stateNames[original.state]}.`;
     status.textContent = "";
     dialog.showModal();
+    form.querySelector(".insurance-scroll").scrollTop = 0;
   });
 
   cancel.addEventListener("click", () => dialog.close());
@@ -124,8 +179,10 @@ function createInsuranceEditor(client) {
       status.textContent = "Keep each insurer name to 160 characters or fewer.";
       return;
     }
-    if (new Set(names.map(name => name.toLocaleLowerCase())).size !== names.length) {
-      status.textContent = "An insurer appears more than once. Keep it under one scheduling rule.";
+    validating = true;
+    if (showDuplicates()) {
+      status.textContent = "";
+      duplicates.querySelector("button").focus();
       return;
     }
 
