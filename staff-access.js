@@ -225,6 +225,7 @@ if (!window.supabase || !window.renueSupabaseConfig) {
     signInStatus.textContent = "";
     accessScreen.hidden = true;
     workspace.hidden = false;
+    focusManagerSettingsDestination();
   }
 
   function handleAuthState(event, session) {

@@ -128,6 +128,35 @@ clinicManagementInsurance.addEventListener("click", event => {
   filterInsuranceItems();
 });
 
+function configureManagerSettingsLink(link, setting, label, clinicId) {
+  const url = new URL(window.location.pathname, window.location.origin);
+  url.hash = "manage-clinic-data-title";
+  url.searchParams.set("setting", setting);
+  if (clinicId) url.searchParams.set("clinic", clinicId);
+  link.href = url.href;
+  link.textContent = label + " (opens in a new tab)";
+}
+
+function focusManagerSettingsDestination() {
+  if (workspaceShell.dataset.mode !== "manager" || location.hash !== "#manage-clinic-data-title") return;
+  const params = new URLSearchParams(location.search);
+  const setting = params.get("setting");
+  if (setting === "pricing") {
+    const clinicId = params.get("clinic");
+    if (!Object.hasOwn(clinicLocations, clinicId)) {
+      clinicManagementPicker.focus();
+      return;
+    }
+    clinicManagementPicker.value = clinicId;
+    clinicManagementPicker.dispatchEvent(new Event("change"));
+    document.querySelector("#manage-treatment-pricing").focus();
+  } else {
+    const button = [...document.querySelectorAll("#shared-organization-details [data-shared-setting]")]
+      .find(control => control.dataset.sharedSetting === setting);
+    if (button && !button.closest("[hidden]")) button.focus();
+  }
+}
+
 function applyWorkspaceViewMode(mode) {
   workspaceShell.dataset.mode = mode;
   document.dispatchEvent(new Event("workspace-mode-change"));

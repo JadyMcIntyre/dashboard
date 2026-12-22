@@ -31,6 +31,7 @@ function createSharedDetailsEditor(client) {
     button.className = "ds-button";
     button.type = "button";
     button.textContent = "Edit";
+    if (!emailRow) button.dataset.sharedSetting = key;
     button.setAttribute("aria-label", "Edit " + title);
     button.addEventListener("click", () => {
       if (save.disabled) return;

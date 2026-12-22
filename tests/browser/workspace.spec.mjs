@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { openSignIn, openWorkspace } from './workspace-fixture.mjs';
 
@@ -882,3 +883,52 @@ test('guide actions stay visible and all dismissal paths protect changes', async
   await expect(editor).toBeHidden();
   await expect(edit).toBeFocused();
 });
+
+for (const [view, editorName, fieldName, linkLabel, settingName] of [
+  ['treatment', 'Edit treatment guide', 'Summary', 'Open Chelsea treatment pricing', 'Treatment pricing'],
+  ['financing', 'Edit CareCredit', 'What it is', 'Open CareCredit link settings for all clinics', 'Edit CareCredit link'],
+  ['financing', 'Edit Advance Care', 'What it is', 'Open Advance Care link settings for all clinics', 'Edit Advance Care link'],
+  ['travel', 'Edit Access-A-Ride', 'Coverage', 'Open Access-A-Ride link and phone settings for all clinics', 'Edit Access-A-Ride link']
+]) {
+  test(`manager settings shortcut preserves the ${editorName} draft`, async ({ page, context }, testInfo) => {
+    await context.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+    const stub = fileURLToPath(new URL('./supabase-fixture.js', import.meta.url));
+    await context.route('**/cdn.jsdelivr.net/**/supabase.js', route =>
+      route.fulfill({ path: stub, contentType: 'application/javascript' }));
+    await context.route('https://*.supabase.co/**', route => route.abort());
+    await openWorkspace(page, 'light', `${view}-title`);
+    if (view === 'treatment') await clinic(page, 'CHELSEA').click();
+    const edit = page.getByRole('button', { name: editorName, exact: true });
+    await edit.click();
+    const editor = page.getByRole('dialog');
+    const draft = editor.getByLabel(fieldName);
+    await expect(draft).toBeFocused();
+    await draft.fill('Unsaved fixture draft');
+    await page.keyboard.press('Shift+Tab');
+    const link = editor.getByRole('link', { name: `${linkLabel} (opens in a new tab)`, exact: true });
+    await expect(link).toBeFocused();
+    await editor.screenshot({ path: testInfo.outputPath('editor.png') });
+    const opened = page.waitForEvent('popup');
+    await page.keyboard.press('Enter');
+    const settings = await opened;
+    await settings.locator('#staff-sign-in input[name=email]').fill('alex@example.test');
+    await settings.locator('#sign-in-password').fill('fixture-only');
+    await settings.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(settings).toHaveURL(/#manage-clinic-data-title$/);
+    if (view === 'treatment') {
+      await expect(settings.getByRole('heading', { name: settingName, exact: true })).toBeFocused();
+      await expect(settings.getByLabel('Clinic to manage')).toHaveValue('CHELSEA');
+      await expect(settings.getByRole('button', { name: 'Edit Chelsea prices' })).toBeVisible();
+    } else {
+      await expect(settings.getByRole('button', { name: settingName, exact: true })).toBeFocused();
+      if (view === 'travel') {
+        await settings.keyboard.press('Tab');
+        await expect(settings.getByRole('button', { name: 'Edit Access-A-Ride phone' })).toBeFocused();
+      }
+    }
+    await settings.close();
+    await expect(editor).toBeVisible();
+    await expect(link).toBeFocused();
+    await expect(draft).toHaveValue('Unsaved fixture draft');
+  });
+}

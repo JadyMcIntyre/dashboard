@@ -4,6 +4,7 @@ function createGuidanceEditor(client, table, cards) {
   dialog.setAttribute("aria-labelledby", table);
   dialog.innerHTML = `<form>
     <h3 id="${table}"></h3>
+    <p class="view-description" data-guidance-settings hidden><a class="ds-button" target="_blank" rel="noopener"></a></p>
     <fieldset></fieldset>
     <p role="status"></p>
     <button class="ds-button" type="button">Cancel</button>
@@ -11,6 +12,7 @@ function createGuidanceEditor(client, table, cards) {
   </form>`;
   document.body.append(dialog);
   const form = dialog.querySelector("form");
+  const settings = form.querySelector("[data-guidance-settings]");
   const fields = form.querySelector("fieldset");
   const status = form.querySelector("[role=status]");
   const cancel = form.querySelector('[type="button"]');
@@ -43,6 +45,8 @@ function createGuidanceEditor(client, table, cards) {
     edit.onclick = () => {
       selection = { card, row: catalog.find(row => row.card === card.key) };
       dialog.querySelector("h3").textContent = edit.textContent;
+      settings.hidden = !card.settings;
+      if (card.settings) configureManagerSettingsLink(settings.querySelector("a"), ...card.settings);
       status.textContent = "";
       fields.replaceChildren(...card.nodes.map((node, index) => {
         const label = document.createElement("label");
@@ -51,6 +55,7 @@ function createGuidanceEditor(client, table, cards) {
         const input = document.createElement("textarea");
         input.className = "ds-input";
         input.required = true;
+        input.autofocus = index === 0;
         input.maxLength = 1000;
         input.rows = 3;
         input.value = node.textContent.trim();
@@ -122,10 +127,15 @@ function createGuidanceEditor(client, table, cards) {
 function createFinancingEditor(client) {
   renderFinancingOptions();
   const keys = ["carecredit", "advancecare", "hsa", "fsa"];
+  const settings = {
+    carecredit: ["carecredit_url", "Open CareCredit link settings for all clinics"],
+    advancecare: ["advance_care_url", "Open Advance Care link settings for all clinics"]
+  };
   const cards = Array.from(financingContentContainer.querySelectorAll("article"), (host, index) => {
     const paragraphs = Array.from(host.querySelectorAll("p"));
     return {
       key: keys[index], host, title: host.querySelector("h3").textContent,
+      settings: settings[keys[index]],
       labels: paragraphs.map(p => p.querySelector("strong").textContent.slice(0, -1)),
       nodes: paragraphs.map(p => p.lastChild)
     };
@@ -145,6 +155,9 @@ function createTravelEditor(client) {
     const host = heading.closest("aside").querySelector(".transport-support-details");
     cards.push({
       key, host, title: heading.textContent,
+      settings: key === "access"
+        ? ["access_a_ride_url", "Open Access-A-Ride link and phone settings for all clinics"]
+        : null,
       labels: ["Coverage", "Eligibility", "Booking instructions"],
       nodes: [heading.parentElement.querySelector(".transport-area"), ...host.querySelectorAll("p")]
     });

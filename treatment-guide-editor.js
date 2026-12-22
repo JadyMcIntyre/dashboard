@@ -5,6 +5,7 @@ function createTreatmentGuideEditor(client) {
   const dialog = document.querySelector("#guide-editor");
   const form = dialog.querySelector("form");
   const fields = form.querySelector("fieldset");
+  const pricing = form.querySelector("[data-guide-pricing]");
   const preview = dialog.querySelector(".guide-editor-preview");
   const status = form.querySelector("[role=status]");
   const save = form.querySelector('[type="submit"]');
@@ -25,6 +26,12 @@ function createTreatmentGuideEditor(client) {
   document.querySelector("#guide-edit").addEventListener("click", () => {
     if (controls.hidden || save.disabled) return;
     selected = treatmentGuides.find(guide => guide.id === selectedTreatmentGuide);
+    const clinic = clinicLocations[selectedLocationId];
+    pricing.hidden = selected.id !== "ivk" || !clinic;
+    if (!pricing.hidden) {
+      configureManagerSettingsLink(pricing.querySelector("a"), "pricing",
+        `Open ${clinic.name} treatment pricing`, selectedLocationId);
+    }
     fields.replaceChildren();
     function field(label, value, multiline = false) {
       const wrapper = document.createElement("label");
