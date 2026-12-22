@@ -522,6 +522,8 @@ function attachTemplateMentions(form) {
       syncHighlight();
       dismissSuggestions();
       input.focus();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      dismissSuggestions();
     }
 
     input.addEventListener("focus", syncHighlight);

@@ -10,6 +10,8 @@
     dashboard_treatment_guides: [],
     dashboard_financing: [],
     dashboard_travel: [],
+    dashboard_financing_entries: [],
+    dashboard_custom_vitamins: [],
     dashboard_transport_entries: window.fixtureTransportEntries || [],
     dashboard_vitamin_menu: [],
     dashboard_resources: window.fixtureDashboardResources || [],
@@ -37,7 +39,7 @@
     ].map(([clinic_id, standard_price, promotional_price, offer_price]) =>
       ({ clinic_id, treatment: 'ivk', standard_price, promotional_price, offer_price, advisor_note: window.fixturePriceNotes?.[clinic_id] ?? null })),
     clinic_contacts: [['NY', 'New Hyde Park'], ['CHELSEA', 'Chelsea'], ['NJ', 'Paramus'], ['FL', 'Crestview']]
-      .map(([clinic_id, name], index) => ({ clinic_id, name, state: clinic_id === 'CHELSEA' ? 'NY' : clinic_id,
+      .map(([clinic_id, name], index) => ({ clinic_id, name: window.fixtureClinicNames?.[clinic_id] || name, state: clinic_id === 'CHELSEA' ? 'NY' : clinic_id,
         time_zone: clinic_id === 'FL' ? 'America/Chicago' : 'America/New_York', address: '100 Example Avenue, ' + name, phone: '212-555-010' + (index + 2) }))
   };
   window.supabase = {
@@ -102,7 +104,7 @@
               data[table].push(row);
               return { data: { ...row }, error: null };
             }
-            if (table === 'dashboard_transport_entries' && insert) {
+            if (['dashboard_transport_entries', 'dashboard_financing_entries', 'dashboard_custom_vitamins'].includes(table) && insert) {
               const row = { id: crypto.randomUUID(), revision: 0, ...insert };
               data[table].push(row);
               return { data: { ...row }, error: null };
@@ -113,7 +115,7 @@
               data[table].push(row);
               return { data: { ...row }, error: null };
             }
-            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources', 'dashboard_insurance_rules', 'dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides', 'organization_contacts', 'company_email_contacts', 'dashboard_financing', 'dashboard_travel', 'dashboard_transport_entries', 'dashboard_vitamin_menu'].includes(table) || !changes) return response;
+            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources', 'dashboard_insurance_rules', 'dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides', 'organization_contacts', 'company_email_contacts', 'dashboard_financing', 'dashboard_travel', 'dashboard_transport_entries', 'dashboard_financing_entries', 'dashboard_custom_vitamins', 'dashboard_vitamin_menu'].includes(table) || !changes) return response;
             const records = Array.isArray(data[table]) ? data[table] : [data[table]];
             const row = records.find(clinic =>
               [...filters].every(([key, value]) => key === 'schedule' ? JSON.stringify(clinic[key]) === value : clinic[key] === value)
@@ -127,6 +129,11 @@
         return query;
       },
       async rpc(name, args) {
+        if (name === 'archive_transport_entry') {
+          const row = data.dashboard_transport_entries.find(item => item.id === args.entry_id && item.revision === args.expected_revision);
+          if (row) Object.assign(row, { archived: true, revision: row.revision + 1 });
+          return { data: Boolean(row), error: null };
+        }
         if (name === 'create_dashboard_clinic') {
           const row = {
             clinic_id: 'CLINIC-FIXTURE', name: args.clinic_name, address: args.clinic_address,

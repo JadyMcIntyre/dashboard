@@ -75,13 +75,13 @@ const financingOptionsContent = `
       <p><strong>Terms:</strong> Approval and financing offers depend on the application. Patients should review the available offer and repayment terms.</p>
     </article>
     <article class="financing-option ds-card">
-      <h3>HSA</h3>
+      <div class="financing-option-heading"><h3>HSA</h3></div>
       <p><strong>What it is:</strong> A tax-advantaged Health Savings Account for medical expenses.</p>
       <p><strong>Who qualifies:</strong> Patients must have a high-deductible health plan.</p>
       <p><strong>How it works:</strong> The patient and/or employer contributes money, funds can be used for qualified medical expenses, and money rolls over every year.</p>
     </article>
     <article class="financing-option ds-card">
-      <h3>FSA</h3>
+      <div class="financing-option-heading"><h3>FSA</h3></div>
       <p><strong>What it is:</strong> An employer-sponsored Flexible Spending Account for medical expenses using pre-tax dollars.</p>
       <p><strong>How it works:</strong> Patients elect an annual amount during open enrollment, and money is taken from their paycheck.</p>
       <p><strong>Key rule:</strong> Usually use-it-or-lose-it, though some plans allow a small rollover or grace period.</p>
@@ -1114,7 +1114,7 @@ function renderResources() {
       <div class="resource-tags"><span>${escapeHtml(resource.category)}</span>${resource.stage ? `<span>${escapeHtml(resource.stage)}</span>` : ""}</div>
       <h3 class="resource-title">${escapeHtml(resource.title)}</h3>
       <p>${escapeHtml(resource.note)}</p>
-      <div class="resource-actions">${/^(https?:\/\/|\.\/resources\/forms\/)/i.test(resource.url) ? `<a class="ds-button" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener">${resource.format === "pdf" ? "Open PDF" : "Open link"}</a>` : ""}${resourceEditingEnabled ? `<button class="ds-button" type="button" data-edit-resource="${resource.index}">${resource.archived ? "Manage archived resource" : "Edit resource"}</button>` : ""}</div>
+      <div class="resource-actions">${document.querySelector(".workspace-shell").dataset.mode !== "manager" && /^(https?:\/\/|\.\/resources\/forms\/)/i.test(resource.url) ? `<a class="ds-button" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener">${resource.format === "pdf" ? "Open PDF" : "Open link"}</a>` : ""}${resourceEditingEnabled ? `<button class="ds-button" type="button" data-edit-resource="${resource.index}" aria-label="${resource.archived ? "Manage archived resource" : "Edit resource"}">${treatmentIcon("pen")}</button>` : ""}</div>
     </article>`).join("")
     : `<p class="insurance-empty">${showingArchivedResources ? "No matching archived resources." : "No matching resources."}</p>`;
 }

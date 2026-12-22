@@ -53,12 +53,18 @@ function createGuidanceEditor(client, table, cards) {
     edit.className = "ds-button";
     edit.type = "button";
     edit.hidden = true;
-    edit.textContent = "Edit " + card.title;
-    card.host.append(edit);
+    const label = "Edit " + card.title;
+    edit.textContent = label;
+    if (financing) {
+      edit.className = "ds-icon-button";
+      edit.setAttribute("aria-label", label);
+      edit.innerHTML = treatmentIcon("pen");
+    }
+    (financing ? card.host.querySelector(".financing-option-heading") || card.host : card.host).append(edit);
     card.edit = edit;
     edit.onclick = () => {
       selection = { card, row: catalog.find(row => row.card === card.key) };
-      dialog.querySelector("h3").textContent = edit.textContent;
+      dialog.querySelector("h3").textContent = label;
       settings.hidden = !card.settings;
       if (card.settings) configureManagerSettingsLink(settings.querySelector("a"), ...card.settings);
       status.textContent = "";
@@ -89,6 +95,8 @@ function createGuidanceEditor(client, table, cards) {
     close();
     for (const card of cards) {
       card.edit.hidden = !catalog || !["manager", "owner"].includes(role);
+      const copy = card.host.querySelector("[data-copy-financing]");
+      if (copy) copy.hidden = ["manager", "owner"].includes(role);
       const values = catalog?.find(row => row.card === card.key)?.paragraphs || card.defaults;
       card.nodes.forEach((node, index) => { node.textContent = (node.nodeType === Node.TEXT_NODE ? " " : "") + values[index]; });
     }
@@ -159,7 +167,7 @@ function createFinancingEditor(client) {
       nodes: paragraphs.map(p => p.lastChild)
     };
   });
-  return createGuidanceEditor(client, "dashboard_financing", cards);
+  return combineGuidanceEditors(createGuidanceEditor(client, "dashboard_financing", cards), createAdditionalGuidanceEditor(client, true));
 }
 
 function createTravelEditor(client) {
@@ -182,7 +190,10 @@ function createTravelEditor(client) {
     });
   }
   const legacy = createGuidanceEditor(client, "dashboard_travel", cards);
-  const entries = createTransportEntriesEditor(client);
+  return combineGuidanceEditors(legacy, createAdditionalGuidanceEditor(client));
+}
+
+function combineGuidanceEditors(legacy, entries) {
   return {
     fetchCatalog: () => Promise.all([legacy.fetchCatalog(), entries.fetchCatalog()]),
     setCatalog(value) {
@@ -197,18 +208,45 @@ function createTravelEditor(client) {
   };
 }
 
-function createTransportEntriesEditor(client) {
-  const root = document.querySelector("#transport-entries");
-  const actions = document.querySelector("#transport-entry-actions");
+function createAdditionalGuidanceEditor(client, financing = false) {
+  const root = document.querySelector(financing ? "#manager-financing-entries" : "#transport-entries");
+  const actions = document.querySelector(financing ? "#manager-financing-actions" : "#transport-entry-actions");
   const add = actions.querySelector("[data-add-transport]");
   const availability = actions.querySelector("[role=status]");
-  const dialog = document.querySelector("#transport-entry-editor");
+  const transportDialog = document.querySelector("#transport-entry-editor");
+  const dialog = financing ? transportDialog.cloneNode(true) : transportDialog;
+  if (financing) {
+    dialog.id = "financing-entry-editor";
+    dialog.setAttribute("aria-labelledby", "financing-entry-title");
+    dialog.querySelector("h3").id = "financing-entry-title";
+    dialog.querySelector('[name="coverage"]').previousSibling.textContent = "What it is";
+    dialog.querySelector('[name="eligibility"]').previousSibling.textContent = "How it works";
+    dialog.querySelector('[name="booking"]').previousSibling.textContent = "Terms";
+    dialog.querySelector('[name="email"]').closest("label").remove();
+    dialog.querySelector('[name="phone"]').closest("label").remove();
+    document.body.append(dialog);
+  }
   const form = dialog.querySelector("form");
   const save = form.querySelector('[type="submit"]');
   const cancel = form.querySelector("[data-cancel-transport]");
   const status = form.querySelector("[role=status]");
-  const fields = ["title", "coverage", "booking"];
-  const table = () => client.from("dashboard_transport_entries");
+  const archive = form.querySelector("[data-archive-transport]");
+  const fields = ["title", "coverage", "eligibility", "booking", "website", ...(financing ? [] : ["email", "phone"])];
+  const table = () => client.from(financing ? "dashboard_financing_entries" : "dashboard_transport_entries");
+  const noun = financing ? "financing option" : "transport entry";
+  function site(value) {
+    if (!/^https?:\/\/[^\s]+$/i.test(value || "")) return "";
+    try {
+      const url = new URL(value);
+      return url.hostname && !url.username && !url.password ? url.href : "";
+    } catch {
+      return "";
+    }
+  }
+  const email = value => /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(value || "") ? value : "";
+  const phone = value => /^\+?[\d(). -]{5,40}$/.test(value || "") && (value.match(/\d/g) || []).length >= 5
+    ? value.replace(/[^+\d]/g, "") : "";
+  const link = (href, label) => href ? `<a class="ds-button" href="${escapeHtml(href)}" target="_blank" rel="noopener">${label}</a>` : "";
   let catalog = null;
   let role;
   let selection;
@@ -218,7 +256,8 @@ function createTransportEntriesEditor(client) {
   function open(row = null) {
     if (!canEdit() || save.disabled) return;
     selection = { row };
-    dialog.querySelector("h3").textContent = row ? "Edit " + row.title : "Add transport entry";
+    dialog.querySelector("h3").textContent = row ? "Edit " + row.title : "Add " + noun;
+    archive.hidden = !row;
     fields.forEach(key => { form.elements[key].value = row?.[key] || ""; });
     status.textContent = "";
     dialog.showModal();
@@ -228,17 +267,20 @@ function createTransportEntriesEditor(client) {
     const manager = ["manager", "owner"].includes(role);
     actions.hidden = !manager;
     add.hidden = !canEdit();
-    availability.textContent = manager && !catalog ? "Could not load additional transport entries. Reload to try again." : "";
-    root.innerHTML = (catalog || []).map(row => `<article class="transport-support ds-card">
+    availability.textContent = manager && !catalog ? `Could not load additional ${noun} records. Reload to try again.` : "";
+    root.innerHTML = (catalog || []).filter(row => !row.archived).map(row => `<article class="transport-support ds-card">
       <h3>${escapeHtml(row.title)}</h3>
-      <div class="transport-support-details"><p>${escapeHtml(row.coverage)}</p><p>${escapeHtml(row.booking)}</p>
+      <div class="transport-support-details"><p>${escapeHtml(row.coverage)}</p>${row.eligibility ? `<p>${escapeHtml(row.eligibility)}</p>` : ""}<p>${escapeHtml(row.booking)}</p>
+        ${link(site(row.website), financing ? "Open application" : "Website")}
+        ${email(row.email) ? link("mailto:" + encodeURIComponent(email(row.email)).replace("%40", "@"), "Email") : ""}
+        ${phone(row.phone) ? link("tel:" + phone(row.phone), "Call") : ""}
         ${canEdit() ? `<button class="ds-button" type="button" data-transport-entry="${escapeHtml(row.id)}"
-          aria-label="Edit ${escapeHtml(row.title)}">Edit</button>` : ""}
+          aria-label="Edit ${escapeHtml(row.title)}">${treatmentIcon("pen")}</button>` : ""}
       </div></article>`).join("");
   }
 
   function busy(value) {
-    save.disabled = cancel.disabled = value;
+    save.disabled = cancel.disabled = archive.disabled = value;
     fields.forEach(key => { form.elements[key].readOnly = value; });
   }
 
@@ -250,13 +292,24 @@ function createTransportEntriesEditor(client) {
   cancel.onclick = () => dialog.close();
   dialog.oncancel = event => { if (save.disabled) event.preventDefault(); };
 
-  form.onsubmit = async event => {
+  archive.onclick = () => {
+    if (selection?.row && confirm(`Archive “${selection.row.title}” from advisor view?`)) void write(true);
+  };
+  form.onsubmit = event => {
     event.preventDefault();
+    void write(false);
+  };
+  async function write(archived) {
     if (!canEdit() || save.disabled) return;
     const request = selection;
     const changes = Object.fromEntries(fields.map(key => [key, form.elements[key].value.trim()]));
-    if (Object.values(changes).some(value => !value)) {
+    if (!archived && ["title", "coverage", "booking"].some(key => !changes[key])) {
       status.textContent = "Complete each field before saving.";
+      return;
+    }
+    if (!archived && ((changes.website && !site(changes.website)) || (changes.email && !email(changes.email))
+        || (changes.phone && !phone(changes.phone)))) {
+      status.textContent = "Enter a valid HTTP(S) website, email address or telephone number.";
       return;
     }
     busy(true);
@@ -264,9 +317,13 @@ function createTransportEntriesEditor(client) {
     try {
       const row = request.row;
       const query = row
-        ? table().update({ ...changes, revision: row.revision + 1 }).eq("id", row.id).eq("revision", row.revision)
+        ? table().update({ ...(archived ? { archived: true } : changes), revision: row.revision + 1 }).eq("id", row.id).eq("revision", row.revision)
         : table().insert(changes);
-      const { data, error } = await query.select("*").maybeSingle();
+      const result = archived && !financing
+        ? await client.rpc("archive_transport_entry", { entry_id: row.id, expected_revision: row.revision })
+        : await query.select("*").maybeSingle();
+      const { error } = result;
+      const data = archived && !financing ? (result.data ? { ...row, archived: true } : null) : result.data;
       if (request !== selection) return;
       if (error) throw error;
       if (!data) {
@@ -277,13 +334,14 @@ function createTransportEntriesEditor(client) {
       dialog.close();
       render();
       root.querySelector(`[data-transport-entry="${CSS.escape(data.id)}"]`)?.focus();
-      showToast("Transport entry saved.");
+      if (archived) add.focus();
+      showToast(archived ? "Entry archived." : "Entry saved.");
     } catch {
-      if (request === selection) status.textContent = "Could not save the transport entry. Try again.";
+      if (request === selection) status.textContent = `Could not save the ${noun}. Try again.`;
     } finally {
       if (request === selection) busy(false);
     }
-  };
+  }
 
   function resetEditor() {
     selection = null;

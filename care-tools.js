@@ -48,25 +48,20 @@ function renderTreatmentGuide() {
       note = "Check the selected clinic before quoting a price.";
     }
   }
-  const edit = (part, label) => `<button class="ds-button guide-section-edit" type="button"
-    data-edit-guide-part="${part}" aria-label="${escapeHtml(label)}" hidden>Edit</button>`;
   const content = document.querySelector("#treatment-guide-content");
   content.innerHTML = `
     <div class="guide-layout">
       <div class="guide-heading">
         <span class="guide-emblem">${treatmentIcon(treatmentGuideIcons[guide.id])}</span>
-        <div><p class="script-reading-label">${escapeHtml(guide.label)}</p><h3>${escapeHtml(guide.name)}</h3><p>${escapeHtml(guide.summary)}</p>
-          ${edit("summary", "Edit summary")}</div>
+        <div><p class="script-reading-label">${escapeHtml(guide.label)}</p><h3>${escapeHtml(guide.name)}</h3><p>${escapeHtml(guide.summary)}</p></div>
       </div>
       <aside class="guide-quick-reference" aria-labelledby="guide-reference-heading">
         <h4 id="guide-reference-heading">${treatmentIcon("activity")} At a glance</h4>
-        ${edit("facts", "Edit At a glance")}
         <dl class="guide-facts">${facts.map(renderGuideFact).join("")}</dl>
         ${advisorPriceNote ? `<p class="guide-price-note">${escapeHtml(advisorPriceNote)}</p>` : ""}
         <p class="template-note ds-notice">${treatmentIcon("info")}<span>${escapeHtml(note)}</span></p>
       </aside>
-      <div class="guide-sections">${guide.sections.map(([title, text], index) => `<article><h4>${escapeHtml(title)}</h4><p>${escapeHtml(text)}</p>
-        ${edit(index, "Edit section: " + title)}</article>`).join("")}</div>
+      <div class="guide-sections">${guide.sections.map(([title, text]) => `<article><h4>${escapeHtml(title)}</h4><p>${escapeHtml(text)}</p></article>`).join("")}</div>
     </div>
     <div class="guide-links">
       <h4 class="guide-link-heading">Related tools</h4>

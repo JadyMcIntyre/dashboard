@@ -103,10 +103,12 @@ function createInsuranceEditor(client) {
         const controls = document.createElement("div");
         controls.className = "insurance-board-controls";
         controls.hidden = true;
+        controls.setAttribute("popover", "manual");
         controls.id = `insurance-actions-${key}-${index}`;
         trigger.setAttribute("aria-controls", controls.id);
 
         function close(restoreFocus = false) {
+          if (controls.matches(":popover-open")) controls.hidePopover();
           controls.hidden = true;
           trigger.setAttribute("aria-expanded", "false");
           if (closeActions === close) closeActions = null;
@@ -118,15 +120,6 @@ function createInsuranceEditor(client) {
             ? `Actions for ${name.value.trim()}` : "Actions for new insurer");
         }
 
-        function action(label, handler) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "ds-button";
-          button.textContent = label;
-          button.addEventListener("click", handler);
-          controls.append(button);
-        }
-
         labelActions();
         trigger.addEventListener("click", () => {
           if (!controls.hidden) return close(true);
@@ -134,7 +127,13 @@ function createInsuranceEditor(client) {
           closeActions = close;
           controls.hidden = false;
           trigger.setAttribute("aria-expanded", "true");
-          controls.firstElementChild.focus();
+          controls.showPopover();
+          const anchor = trigger.getBoundingClientRect();
+          const popup = controls.getBoundingClientRect();
+          controls.style.left = Math.max(8, Math.min(anchor.right - popup.width, innerWidth - popup.width - 8)) + "px";
+          controls.style.top = (anchor.bottom + popup.height + 8 < innerHeight
+            ? anchor.bottom + 4 : Math.max(8, anchor.top - popup.height - 4)) + "px";
+          controls.firstElementChild.focus({ preventScroll: true });
         });
         card.addEventListener("keydown", event => {
           if (event.key !== "Escape" || controls.hidden) return;
@@ -150,20 +149,32 @@ function createInsuranceEditor(client) {
           name.setAttribute("aria-label", name.value.trim() ? "Insurer name for " + name.value.trim() : "New insurer name");
           if (validating) showDuplicates();
         });
+        const move = document.createElement("select");
+        move.className = "ds-input";
+        move.setAttribute("aria-label", "Move insurer");
+        move.append(new Option("Move to…", "", true, true));
+        move.options[0].disabled = true;
         for (const [destination, destinationLabel] of categories) {
           if (destination === key) continue;
-          action(`Move to ${destinationLabel}`, () => {
+          move.append(new Option(destinationLabel, destination));
+        }
+        move.addEventListener("change", () => {
+            const destination = move.value;
             const [moved] = draft[key].splice(index, 1);
             draft[destination].push(moved);
-            status.textContent = `${moved} moved to ${destinationLabel}.`;
+            status.textContent = `${moved} moved to ${insuranceRuleLabels[destination]}.`;
             renderBoard({ key: destination, index: draft[destination].length - 1, control: "trigger" });
-          });
-        }
-        action("Remove insurer", () => {
+        });
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "ds-button insurance-remove";
+        remove.innerHTML = treatmentIcon("trash") + "Remove insurer";
+        remove.addEventListener("click", () => {
           const [removed] = draft[key].splice(index, 1);
           status.textContent = removed ? `${removed} removed from the draft.` : "Empty insurer removed.";
           renderBoard({ key, index: Math.min(index, draft[key].length - 1), control: "trigger" });
         });
+        controls.append(move, remove);
         if (focusCard?.key === key && focusCard.index === index) {
           nextFocus = { name, trigger }[focusCard.control];
         }

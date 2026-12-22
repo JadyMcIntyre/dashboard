@@ -160,6 +160,7 @@ function focusManagerSettingsDestination() {
 
 function applyWorkspaceViewMode(mode) {
   workspaceShell.dataset.mode = mode;
+  renderResources();
   document.dispatchEvent(new Event("workspace-mode-change"));
   workspaceViewMode.value = mode;
   if (mode === "manager") workspaceNav.prepend(workspaceManagementNav);
@@ -287,7 +288,7 @@ function buildWorkspaceSearchEntries() {
     add(label, email, `company email ${email}`, "hours-title", { companyEmail: true });
   });
   add("Travel & transport", "Directions · Access-A-Ride · MASS", "transport travel route address ZIP car public transit " + Array.from(document.querySelectorAll(".transport-policy, .transport-support, .travel-description"), element => element.textContent).join(" "), "travel-title");
-  add("Financing options", "CareCredit · Advance Care · HSA · FSA", financingContentContainer.textContent, "financing-title");
+  add("Financing options", "CareCredit · Advance Care · HSA · FSA", financingContentContainer.textContent + " " + document.querySelector("#manager-financing-entries").textContent, "financing-title");
   vitaminMenu.forEach((item) => add(item.name, `NJ vitamins · $${item.price}`, `${item.summary} ${item.ingredients.join(" ")} ${item.benefits.join(" ")}`, "vitamins-title", { vitaminQuery: item.name, clinic: "NJ" }));
   return entries;
 }

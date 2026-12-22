@@ -573,7 +573,7 @@ test('managers can move New York insurers between scheduling rules and search th
   const dialog = page.getByRole('dialog', { name: 'Edit insurance rules' });
   await expect(dialog).toContainText('New Hyde Park and Chelsea');
   await dialog.getByRole('button', { name: 'Actions for Example Health' }).click();
-  await dialog.getByRole('button', { name: 'Move to IVK consultation only' }).click();
+  await dialog.getByRole('combobox', { name: 'Move insurer' }).selectOption('consultOnly');
   await expect(dialog.getByRole('button', { name: 'Actions for Example Health' })).toBeFocused();
   await dialog.getByRole('button', { name: 'Add insurer to IVK consultation only' }).click();
   await dialog.getByLabel('New insurer name', { exact: true }).fill('New Example Plan');
@@ -599,7 +599,15 @@ test('a manager can preview and save a shared default message for advisor search
   const editor = page.getByRole('dialog', { name: 'Edit shared message' });
   await editor.getByLabel('Title').fill('Shared scheduling follow-up');
   await editor.getByLabel('Clinic').selectOption('CHELSEA');
-  await editor.getByLabel('Message', { exact: true }).fill('Hi @patient, your appointment is @appointment.');
+  const message = editor.getByLabel('Message', { exact: true });
+  await message.fill('Hi @pat');
+  await expect(editor.getByRole('option', { name: /Patient name/ })).toBeVisible();
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/shared-message-draft.png' });
+  await message.press('Enter');
+  await expect(message).toHaveValue('Hi @patient');
+  await message.fill('Hi @patient, your appointment is @appointment.');
+  await editor.getByRole('button', { name: 'Preview as advisor' }).click();
+  await expect(message).toBeHidden();
   await expect(editor.locator('.shared-message-preview')).toHaveText('Hi Sam, your appointment is Tuesday at 2:00 PM.');
   await expect(editor.getByRole('heading', { name: 'Shared scheduling follow-up' })).toBeVisible();
   await expect(editor.getByLabel('Advisor preview')).toContainText('Visible to advisors for Chelsea.');
@@ -666,6 +674,8 @@ test('shared voicemail scripts are editable in Manager view and searchable in Ad
   const editor = page.getByRole('dialog', { name: 'New shared voicemail script' });
   await editor.getByLabel('Title').fill('Shared callback script');
   await editor.getByLabel('Script', { exact: true }).fill('This is @me from Renue Wellness.');
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/shared-voicemail-draft.png' });
+  await editor.getByRole('button', { name: 'Preview as advisor' }).click();
   await expect(editor.locator('.shared-message-preview')).toHaveText('This is Alex from Renue Wellness.');
   await expect(editor.getByLabel('Advisor preview')).toContainText('Visible to advisors for all clinics.');
   await expect(editor.locator('.voicemail-body p')).toBeVisible();
@@ -721,18 +731,16 @@ test('managers can add, archive and restore a clinic across the workspace', asyn
   await expect(page.getByRole('option', { name: /Test Clinic.*Hours/ })).toBeVisible();
 });
 
-test('managers can preview and save treatment guide content for advisor search', async ({ page }) => {
+test('managers can save inline treatment guide content for advisor search', async ({ page }) => {
   await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
   await openWorkspace(page, 'light', 'treatment-title');
-  await page.getByRole('button', { name: 'Edit treatment guide' }).click();
-  const editor = page.getByRole('dialog', { name: 'Edit IV ketamine guide' });
+  await page.getByRole('button', { name: /^Edit Summary:/ }).click();
+  const editor = page.locator('.guide-inline-editor');
   await editor.getByLabel('Summary').fill('Updated scheduling reference');
-  await editor.getByText('Preview guide content').click();
-  await expect(editor.locator('.guide-editor-preview')).toContainText('Updated scheduling reference');
-  await editor.getByRole('button', { name: 'Save guide' }).click();
+  await editor.getByRole('button', { name: 'Save' }).click();
   await expect(editor).toBeHidden();
   await page.getByLabel('Workspace view').selectOption('advisor');
-  await expect(page.getByRole('button', { name: 'Edit treatment guide' })).toBeHidden();
+  await expect(page.getByRole('button', { name: /^Edit Summary:/ })).toBeHidden();
   await page.getByRole('button', { name: 'Search workspace' }).click();
   await page.locator('#workspace-search').fill('Updated scheduling reference');
   await page.getByRole('option', { name: /IV ketamine/ }).click();
@@ -782,7 +790,8 @@ test('Managers can preview and save an IV catalog item for Advisor view and sear
   await editor.getByLabel('Summary').fill('Updated catalog summary');
   await editor.getByLabel('Ingredients').fill('Example ingredient');
   await editor.getByLabel('Benefits').fill('Example benefit');
-  await editor.getByText('Preview menu item').click();
+  await expect(editor.getByLabel('Advisor preview')).toBeVisible();
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/vitamins-editor.png' });
   await expect(editor.locator('#vitamin-editor-preview')).toContainText('Example ingredient');
   await editor.getByRole('button', { name: 'Save item' }).click();
   await expect(editor).toBeHidden();
@@ -873,11 +882,11 @@ test('guide actions stay visible and all dismissal paths protect changes', async
     window.fixtureFailedWrite = 'dashboard_treatment_guides';
   });
   await openWorkspace(page, 'light', 'treatment-title');
-  const edit = page.getByRole('button', { name: 'Edit treatment guide' });
+  const edit = page.getByRole('button', { name: /^Edit Summary:/ });
   await edit.click();
-  const editor = page.locator('#guide-editor');
+  const editor = page.locator('.guide-inline-editor');
   const summary = editor.getByLabel('Summary');
-  const save = editor.getByText('Save guide');
+  const save = editor.getByRole('button', { name: 'Save', exact: true });
   const confirm = page.locator('#guide-discard');
   await expect(summary).toBeFocused();
   const original = await summary.inputValue();
@@ -886,14 +895,10 @@ test('guide actions stay visible and all dismissal paths protect changes', async
   await expect(confirm.getByText('Keep editing')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(summary).toBeFocused();
-  await editor.getByText('Close', { exact: true }).click();
+  await editor.getByText('Cancel', { exact: true }).click();
   await confirm.getByText('Keep editing').click();
   await expect(summary).toHaveValue('Draft');
   await expect(save).toBeInViewport({ ratio: 1 });
-  const before = await save.boundingBox();
-  await editor.getByText('Preview guide content').click();
-  await editor.locator('.guide-editor-preview').scrollIntoViewIfNeeded();
-  expect((await save.boundingBox()).y).toBe(before.y);
   await save.click();
   await expect(editor.getByRole('status')).toContainText('Could not save');
   await expect(save).toBeFocused();
@@ -911,7 +916,6 @@ test('guide actions stay visible and all dismissal paths protect changes', async
 });
 
 for (const [view, editorName, fieldName, linkLabel, settingName] of [
-  ['treatment', 'Edit treatment guide', 'Summary', 'Open Chelsea treatment pricing', 'Treatment pricing'],
   ['financing', 'Edit CareCredit', 'What it is', 'Open CareCredit link settings for all clinics', 'Edit CareCredit link'],
   ['financing', 'Edit Advance Care', 'What it is', 'Open Advance Care link settings for all clinics', 'Edit Advance Care link'],
   ['travel', 'Edit Access-A-Ride', 'Coverage', 'Open Access-A-Ride link and phone settings for all clinics', 'Edit Access-A-Ride link']
@@ -1014,22 +1018,20 @@ test('contextual guide editing exposes existing facts and preserves unrelated se
   await treatment(page, 'spravato').click();
   const guide = page.locator('#treatment-guide-content');
   const before = await guide.locator('.guide-sections').innerText();
-  const facts = guide.getByRole('button', { name: 'Edit At a glance' });
+  const facts = guide.getByRole('button', { name: /^Edit At-a-glance note:/ });
   await facts.click();
-  const editor = page.getByRole('dialog', { name: /Edit At a glance/ });
+  const editor = page.locator('.guide-inline-editor');
   await expect(editor.getByLabel('Summary')).toHaveCount(0);
   await editor.getByLabel('At-a-glance note').fill('Synthetic advisor reference.');
-  await editor.getByText('Preview guide content').click();
-  await expect(editor.locator('.guide-editor-preview')).toContainText('Synthetic advisor reference.');
   if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/guide-section.png' });
-  await editor.getByRole('button', { name: 'Save guide' }).click();
+  await editor.getByRole('button', { name: 'Save' }).click();
   await expect(facts).toBeFocused();
   await expect(guide.locator('.guide-sections')).toHaveText(before, { useInnerText: true });
-  await guide.getByRole('button', { name: /Edit section:/ }).first().click();
-  const section = page.getByRole('dialog');
-  await expect(section.getByRole('textbox')).toHaveCount(2);
-  await section.getByLabel('Section 1 text').fill('Synthetic appointment workflow.');
-  await section.getByRole('button', { name: 'Save guide' }).click();
+  await guide.locator('.guide-sections article').first().locator('p button').click();
+  const section = page.locator('.guide-inline-editor');
+  await expect(section.getByRole('textbox')).toHaveCount(1);
+  await section.getByRole('textbox').fill('Synthetic appointment workflow.');
+  await section.getByRole('button', { name: 'Save' }).click();
   await page.getByLabel('Workspace view').selectOption('advisor');
   await expect(facts).toBeHidden();
   await expect(guide).toContainText('Synthetic advisor reference.');
@@ -1079,8 +1081,13 @@ test('new transport entries reach advisors without changing legacy cards', async
   await add.click();
   const dialog = page.getByRole('dialog', { name: 'Add transport entry' });
   await dialog.getByLabel('Title').fill('Synthetic shuttle');
-  await dialog.getByLabel('Coverage and eligibility').fill('Synthetic county residents.');
+  await dialog.getByLabel('Coverage').fill('Synthetic county residents.');
   await dialog.getByLabel('Booking instructions').fill('Book ahead.');
+  await dialog.getByLabel('Eligibility').fill('Fixture eligibility.');
+  await dialog.getByLabel('Website').fill('https://example.test/ride');
+  await dialog.getByLabel('Email').fill('ride@example.test');
+  await dialog.getByLabel('Telephone or mobile').fill('+1 212-555-0100');
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/transport-add.png' });
   await page.evaluate(() => { window.fixtureFailedWrite = 'dashboard_transport_entries'; });
   await dialog.getByRole('button', { name: 'Save entry' }).click();
   await expect(dialog.getByRole('status')).toContainText('Could not save');
@@ -1091,15 +1098,112 @@ test('new transport entries reach advisors without changing legacy cards', async
   await edit.click();
   const reopened = page.getByRole('dialog', { name: 'Edit Synthetic shuttle' });
   await expect(reopened.getByLabel('Booking instructions')).toHaveValue('Book ahead.');
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/transport-edit.png' });
   await reopened.getByLabel('Booking instructions').fill('Book one day ahead.');
   await reopened.getByRole('button', { name: 'Save entry' }).click();
   await expect(edit).toBeFocused();
   await page.getByLabel('Workspace view').selectOption('advisor');
   await expect(page.getByRole('heading', { name: 'Synthetic shuttle' })).toBeVisible();
   await expect(page.getByText('Book one day ahead.')).toBeVisible();
+  const card = page.getByRole('article').filter({ hasText: 'Synthetic shuttle' });
+  await expect(card.getByRole('link', { name: 'Website' })).toHaveAttribute('href', 'https://example.test/ride');
+  await expect(card.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:ride@example.test');
+  await expect(card.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+12125550100');
   await expect(page.getByRole('heading', { name: 'Access-A-Ride' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'MASS' })).toBeVisible();
   await expect(add).toBeHidden();
   await expect(edit).toBeHidden();
   if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/transport-entry.png', fullPage: true });
+  await page.getByLabel('Workspace view').selectOption('manager');
+  await edit.click();
+  page.once('dialog', confirm => confirm.accept());
+  await page.getByRole('button', { name: 'Archive entry' }).click();
+  await expect(edit).toBeHidden();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.getByRole('heading', { name: 'Synthetic shuttle' })).toBeHidden();
+});
+
+test('managers add and archive financing and vitamins while advisors retain published controls', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'financing-title');
+  await expect(page.getByRole('button', { name: 'Copy CareCredit link' })).toBeHidden();
+  await page.getByRole('button', { name: 'Add financing option' }).click();
+  const finance = page.getByRole('dialog', { name: 'Add financing option' });
+  await finance.getByLabel('Title').fill('Synthetic financing');
+  await finance.getByLabel('What it is').fill('Fixture description');
+  await finance.getByLabel('Terms').fill('Fixture terms');
+  await finance.getByLabel('Website').fill('https://example.test/financing');
+  await finance.getByRole('button', { name: 'Save entry' }).click();
+  const financingEdit = page.getByRole('button', { name: 'Edit Synthetic financing' });
+  await expect(financingEdit).toBeFocused();
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/financing-manager.png' });
+  await financingEdit.click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Archive entry' }).click();
+  await expect(financingEdit).toBeHidden();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.getByRole('button', { name: 'Copy CareCredit link' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Synthetic financing' })).toBeHidden();
+
+  await page.getByLabel('Workspace view').selectOption('manager');
+  await page.getByRole('link', { name: 'Vitamins & IV' }).click();
+  await page.getByRole('button', { name: 'Add menu item' }).click();
+  const vitamin = page.getByRole('dialog', { name: 'Add menu item' });
+  const preview = vitamin.getByLabel('Advisor preview');
+  await expect(preview).toContainText('Enter a name');
+  await vitamin.getByLabel('Name', { exact: true }).fill('Synthetic vitamin');
+  await vitamin.getByLabel('Price (USD)').fill('120');
+  await vitamin.getByLabel('Summary').fill('Fixture summary');
+  const ingredients = vitamin.getByLabel('Ingredients');
+  await ingredients.fill('Example ingredient');
+  await ingredients.press('Enter');
+  await expect(ingredients).toHaveValue('');
+  await expect(preview).toContainText('$120');
+  await expect(preview).toContainText('Example ingredient');
+  await vitamin.getByRole('button', { name: 'Remove Example ingredient' }).click();
+  await expect(preview).not.toContainText('Example ingredient');
+  await vitamin.getByRole('button', { name: 'Save item' }).click();
+  const vitaminEdit = page.getByRole('button', { name: 'Edit Synthetic vitamin' });
+  await expect(vitaminEdit).toBeFocused();
+  await vitaminEdit.click();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', { name: 'Archive item' }).click();
+  await expect(vitaminEdit).toBeHidden();
+});
+
+test('resource actions follow the selected workspace mode', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.fixtureStaffRole = 'manager';
+    window.fixtureDashboardResources = [{ id: 1, revision: 0, title: 'Synthetic resource', url: 'https://example.test/form.pdf', category: 'Forms', format: 'pdf', stage: '', note: '' }];
+  });
+  await openWorkspace(page, 'light', 'resources-title');
+  await expect(page.getByRole('button', { name: 'Edit resource' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open PDF' })).toBeHidden();
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/resources-manager.png' });
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.getByRole('link', { name: 'Open PDF' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit resource' })).toBeHidden();
+});
+
+test('desktop clinic selector remains readable after scroll and zoom', async ({ page, browserName }) => {
+  const name = 'Chelsea Synthetic Regional Wellness and Patient Support Centre for Extended Clinic Names';
+  await page.setViewportSize({ width: 1024, height: 720 });
+  await page.addInitScript(clinicName => {
+    window.fixtureStaffRole = 'manager';
+    window.fixtureClinicNames = { CHELSEA: clinicName };
+  }, name);
+  await openWorkspace(page, 'light', 'manage-clinic-data-title');
+  await page.evaluate(() => { document.documentElement.style.zoom = '125%'; });
+  const picker = page.getByLabel('Clinic to manage');
+  await picker.selectOption('CHELSEA');
+  await expect(page.locator('#clinic-management-selected')).toHaveText(name);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await picker.evaluate(element => element.scrollIntoView({ block: 'start' }));
+  await expect(picker).toBeInViewport({ ratio: 1 });
+  const unobscured = await picker.evaluate(element => {
+    const rect = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(rect.left + 8, rect.top + rect.height / 2));
+  });
+  expect(unobscured).toBe(true);
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/clinic-zoom-' + browserName + '.png' });
 });

@@ -151,12 +151,20 @@
   <form>
     <p class="view-description">Visible to advisors for all clinics.</p>
     <label class="ds-field">Title<input class="ds-input" name="title" maxlength="160" required autofocus/></label>
-    <label class="ds-field">Coverage and eligibility<textarea class="ds-input" name="coverage" maxlength="1000" rows="3" required></textarea></label>
+    <label class="ds-field">Coverage<textarea class="ds-input" name="coverage" maxlength="1000" rows="3" required></textarea></label>
+    <label class="ds-field">Eligibility<textarea class="ds-input" name="eligibility" maxlength="1000" rows="2"></textarea></label>
     <label class="ds-field">Booking instructions<textarea class="ds-input" name="booking" maxlength="1000" rows="3" required></textarea></label>
+    <fieldset class="transport-contact-fields">
+      <legend>Contact details (optional)</legend>
+      <label class="ds-field">Website<input class="ds-input" name="website" type="url" maxlength="1000"/></label>
+      <label class="ds-field">Email<input class="ds-input" name="email" type="email" maxlength="254"/></label>
+      <label class="ds-field">Telephone or mobile<input class="ds-input" name="phone" type="tel" maxlength="40"/></label>
+    </fieldset>
     <p role="status"></p>
     <div class="template-toolbar">
       <button class="ds-button" type="submit" data-variant="primary">Save entry</button>
       <button class="ds-button" type="button" data-cancel-transport>Cancel</button>
+      <button class="ds-button" type="button" data-archive-transport hidden>Archive entry</button>
     </div>
   </form>
 </dialog>
@@ -445,6 +453,11 @@
 <h2 class="visually-hidden" id="financing-title">Financing Options</h2>
 </div></div>
 <article class="financing-card" id="financing-content"></article>
+<div class="template-toolbar" id="manager-financing-actions" hidden>
+  <button class="ds-button" type="button" data-add-transport>Add financing option</button>
+  <p role="status"></p>
+</div>
+<div id="manager-financing-entries"></div>
 </section>
 <section id="advisor-invitations" class="panel workspace-panel ds-work-view" data-workspace-view="manage-users-title" aria-labelledby="manage-users-title" hidden>
 <h2 class="visually-hidden" id="manage-users-title">Manage users</h2>
@@ -609,24 +622,31 @@
 <div class="menu-sort"><label for="menu-sort">Sort by</label><select class="ds-input" id="menu-sort"><option value="menu">Menu order</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div>
 </div>
 <div class="menu-results-bar"><p id="menu-count" role="status"></p><div class="menu-results-actions"><span>Prices in USD</span><button aria-pressed="false" class="ds-button" id="menu-expand" type="button">Expand descriptions</button></div></div>
+<div class="template-toolbar"><button class="ds-button" id="vitamin-add" hidden>Add menu item</button></div>
 <div class="vitamin-grid" id="vitamin-grid"></div>
 <dialog class="ds-dialog" id="vitamin-editor" aria-labelledby="vitamin-editor-title" aria-describedby="vitamin-editor-scope">
   <h3 id="vitamin-editor-title">Edit menu item</h3>
   <p id="vitamin-editor-scope">Changes apply to the <strong>Paramus, NJ</strong> Vitamins &amp; IV menu regardless of your working clinic.</p>
   <form>
+    <div class="vitamin-editor-layout">
     <fieldset aria-label="Menu item details">
+      <label class="ds-field" data-vitamin-category hidden>Category<select class="ds-input" name="category"><option value="iv">IV therapy</option><option value="shot">Vitamin shot</option><option value="addon">Add-on drip</option></select></label>
       <label class="ds-field">Name<input class="ds-input" name="name" maxlength="160" required/></label>
       <label class="ds-field">Price (USD)<input class="ds-input" type="number" name="price" min="0.01" max="999999.99" step="0.01" required/></label>
       <label class="ds-field">Summary<textarea class="ds-input" name="summary" maxlength="1000" rows="2" required></textarea></label>
-      <p class="view-description" id="vitamin-list-help">Enter one ingredient or benefit per line.</p>
-      <label class="ds-field">Ingredients<textarea class="ds-input" name="ingredients" maxlength="4000" rows="3" aria-describedby="vitamin-list-help"></textarea></label>
-      <label class="ds-field">Benefits<textarea class="ds-input" name="benefits" maxlength="4000" rows="3" aria-describedby="vitamin-list-help"></textarea></label>
+      <p class="view-description" id="vitamin-list-help">Press Enter to add each ingredient or benefit.</p>
+      <label class="ds-field">Ingredients<input class="ds-input" name="ingredients" maxlength="4000" aria-describedby="vitamin-list-help"/></label>
+      <ul data-vitamin-list="ingredients"></ul>
+      <label class="ds-field">Benefits<input class="ds-input" name="benefits" maxlength="4000" aria-describedby="vitamin-list-help"/></label>
+      <ul data-vitamin-list="benefits"></ul>
     </fieldset>
-    <details><summary>Preview menu item</summary><div id="vitamin-editor-preview"></div></details>
+    <section aria-label="Advisor preview"><h4>Advisor preview</h4><div id="vitamin-editor-preview"></div></section>
+    </div>
     <p role="status"></p>
     <div class="template-toolbar">
       <button class="ds-button" data-variant="primary" type="submit">Save item</button>
       <button class="ds-button" type="button" data-cancel-vitamin>Cancel</button>
+      <button class="ds-button" type="button" data-archive-vitamin hidden>Archive item</button>
     </div>
   </form>
 </dialog>
@@ -644,27 +664,16 @@
   </div>
 </div>
 <p class="view-description treatment-pilot-description">Practical clinic reference for treatment schedules, payment and preparation. Confirm suitability and the individual treatment plan with the provider.</p>
-<div class="template-toolbar" id="guide-management" hidden>
-  <button class="ds-button" type="button" id="guide-edit">Edit treatment guide</button>
-</div>
-<dialog class="ds-dialog" id="guide-editor" aria-labelledby="guide-editor-title">
-  <header>
-    <h3 id="guide-editor-title">Edit treatment guide</h3>
-    <button class="ds-button" type="button" data-close-guide>Close</button>
-  </header>
-  <form>
-    <div class="guide-scroll">
-      <p class="view-description" data-guide-pricing hidden><a class="ds-button" target="_blank" rel="noopener"></a></p>
-      <fieldset aria-label="Guide content"></fieldset>
-      <details><summary>Preview guide content</summary><div class="guide-editor-preview"></div></details>
-    </div>
+<template id="guide-inline-template">
+  <form class="guide-inline-editor">
+    <fieldset aria-label="Guide content"></fieldset>
     <p role="status"></p>
     <div class="template-toolbar">
-      <button class="ds-button" type="submit" data-variant="primary">Save guide</button>
+      <button class="ds-button" type="submit" data-variant="primary">Save</button>
       <button class="ds-button" type="button" data-cancel-guide>Cancel</button>
     </div>
   </form>
-</dialog>
+</template>
 <dialog class="ds-dialog" id="guide-discard" aria-labelledby="guide-discard-title">
   <h3 id="guide-discard-title">Discard unsaved guide changes?</h3>
   <div class="template-toolbar">

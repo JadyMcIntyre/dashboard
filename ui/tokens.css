@@ -39,7 +39,7 @@
   --ds-warning: #77471e;
   --ds-warning-soft: #fff2df;
   --ds-shadow: 0 12px 30px rgb(28 24 18 / 12%);
-  --ds-overlay: rgb(21 18 15 / 46%);
+  --ds-overlay: rgb(0 0 0 / 46%);
   --ds-radius-sm: 5px;
   --ds-radius: 8px;
   --ds-radius-panel: 10px;

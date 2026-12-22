@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openWorkspace } from './workspace-fixture.mjs';
 
-test('managers can find, correct and save multiple insurance duplicates on a full board', async ({ page }) => {
+test('managers can find, correct and save multiple insurance duplicates on a full board', async ({ page, browserName }) => {
   await page.setViewportSize({ width: 1280, height: 768 });
   await page.addInitScript(() => {
     window.fixtureStaffRole = 'manager';
@@ -45,13 +45,13 @@ test('managers can find, correct and save multiple insurance duplicates on a ful
   expect((await save.boundingBox()).y).toBe(before.y);
   const actions = lanes.nth(3).getByRole('button', { name: 'Actions for summit HEALTH', exact: true });
   await actions.press('Enter');
-  await expect(lanes.nth(3).getByRole('button', { name: 'Move to In network' })).toBeFocused();
+  await expect(lanes.nth(3).getByRole('combobox', { name: 'Move insurer' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(actions).toBeFocused();
   await expect(dialog).toBeVisible();
   await actions.press('Space');
   if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/insurance-actions.png' });
-  await lanes.nth(3).getByRole('button', { name: 'Move to Out of network · Schedule evaluation', exact: true }).press('Enter');
+  await lanes.nth(3).getByRole('combobox', { name: 'Move insurer' }).selectOption('outOfNetwork');
   await expect(jump('Summit Health, IVK consultation only · Row 10')).toHaveCount(0);
   await jump('Summit Health, Out of network · Schedule evaluation · Row 11').click();
   await expect(field(1, 10)).toBeFocused();
@@ -59,7 +59,7 @@ test('managers can find, correct and save multiple insurance duplicates on a ful
   await expect(warning).not.toContainText('Summit Health');
   await expect(dialog.locator('[aria-invalid=true]')).toHaveCount(2);
   await jump('Beacon Care, Do not schedule evaluation · Row 10').click();
-  await field(4, 9).press('Tab');
+  await field(4, 9).press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
   await expect(lanes.nth(4).getByRole('button', { name: 'Actions for Beacon Care' }).last()).toBeFocused();
   await page.keyboard.press('Enter');
   await lanes.nth(4).getByRole('button', { name: 'Remove insurer' }).press('Enter');

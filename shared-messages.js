@@ -1,3 +1,32 @@
+function installEditorModeSwitch(dialog, draft, preview) {
+  const heading = dialog.querySelector(":scope > h3");
+  const header = document.createElement("header");
+  header.className = "editor-mode-heading";
+  heading.before(header);
+  header.append(heading);
+  const controls = document.createElement("div");
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", "Editor view");
+  header.append(controls);
+  const buttons = ["Edit draft", "Preview as advisor"].map((label, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ds-icon-button";
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.innerHTML = treatmentIcon(index ? "eye" : "pen");
+    controls.append(button);
+    return button;
+  });
+  function showPreview(active) {
+    draft.hidden = active;
+    preview.hidden = !active;
+    buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(Boolean(index) === active)));
+  }
+  buttons.forEach((button, index) => { button.onclick = () => showPreview(Boolean(index)); });
+  return showPreview;
+}
+
 function createSharedTemplateEditor(client, kind) {
   const isVoicemail = kind === "voicemail";
   const panel = document.querySelector(isVoicemail ? "#shared-voicemails" : "#shared-messages");
@@ -10,6 +39,26 @@ function createSharedTemplateEditor(client, kind) {
   const form = dialog.querySelector("form");
   const { title, clinic, body } = form.elements;
   const preview = form.querySelector(".shared-message-preview");
+  const previewPane = preview.closest("section");
+  const draftPane = document.createElement("div");
+  draftPane.className = "shared-template-draft";
+  const draftFields = [...form.children].slice(0, [...form.children].indexOf(previewPane));
+  form.prepend(draftPane);
+  draftPane.append(...draftFields);
+  const showPreview = installEditorModeSwitch(dialog, draftPane, previewPane);
+  body.setAttribute("aria-label", body.closest("label").textContent.trim());
+  body.id = tableName + "-body";
+  const suggestions = document.createElement("div");
+  suggestions.className = "message-mention-menu";
+  suggestions.hidden = true;
+  suggestions.innerHTML = `<div id="${body.id}-suggestions" role="listbox" aria-label="Template suggestions"></div>`;
+  body.setAttribute("aria-controls", body.id + "-suggestions");
+  body.setAttribute("aria-autocomplete", "list");
+  const mirror = document.createElement("div");
+  mirror.className = "message-mention-mirror";
+  mirror.hidden = true;
+  body.after(mirror, suggestions);
+  attachTemplateMentions(form);
   const status = form.querySelector("[role=status]");
   const save = form.querySelector('[type="submit"]');
   const create = panel.querySelector("[data-new-shared-message]");
@@ -81,7 +130,7 @@ function createSharedTemplateEditor(client, kind) {
     selectedRow = row;
     remove.hidden = !row;
     selectedKey = row?.default_message_key || keyPrefix + crypto.randomUUID();
-    dialog.querySelector(":scope > h3").textContent = `${row ? "Edit" : "New"} shared ${labelText}`;
+    dialog.querySelector(".editor-mode-heading h3").textContent = `${row ? "Edit" : "New"} shared ${labelText}`;
     title.value = row?.title || "";
     clinic.replaceChildren(new Option("All clinics", ""), ...Object.entries(clinicLocations)
       .filter(([id, location]) => !location.archived || id === row?.clinic_id)
@@ -90,11 +139,16 @@ function createSharedTemplateEditor(client, kind) {
     body.value = row?.body || "";
     status.textContent = "";
     renderPreview();
+    showPreview(false);
+    body.dispatchEvent(new Event("template-body-changed"));
     dialog.showModal();
   }
 
   create.addEventListener("click", () => openEditor());
   form.addEventListener("input", renderPreview);
+  save.addEventListener("click", () => {
+    if (!form.checkValidity()) showPreview(false);
+  });
   cancel.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", event => {
     if (save.disabled) event.preventDefault();
