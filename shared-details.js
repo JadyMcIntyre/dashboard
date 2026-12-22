@@ -63,6 +63,7 @@ function createSharedDetailsEditor(client) {
       row("email", entry.label, entry.email, "email", entry)) : []));
   }
 
+  document.addEventListener("organization-contacts-changed", render);
   cancel.addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", event => { if (save.disabled) event.preventDefault(); });
   form.addEventListener("submit", async event => {
@@ -95,6 +96,7 @@ function createSharedDetailsEditor(client) {
       if (emailRow) Object.assign(emailRow, data);
       else Object.assign(directory.organization, data);
       applyContactDirectory(directory);
+      document.dispatchEvent(new Event("organization-contacts-changed"));
       renderMessages();
       renderVoicemails();
       dialog.close();

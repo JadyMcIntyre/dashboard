@@ -8,7 +8,7 @@ export async function openSignIn(page, theme, hash = 'treatment-title') {
   await page.route('https://*.supabase.co/**', route => route.abort());
   await page.addInitScript(preference => {
     if (!localStorage.getItem('renue-theme')) localStorage.setItem('renue-theme', preference);
-  }, theme);
+  }, process.env.RENUE_CAPTURE_THEME || theme);
   await page.clock.setFixedTime(new Date('2026-11-16T18:30:00Z'));
   await page.goto('/index.html#' + hash);
 }

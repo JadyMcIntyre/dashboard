@@ -98,7 +98,7 @@ function createInsuranceEditor(client) {
         const trigger = document.createElement("button");
         trigger.type = "button";
         trigger.className = "ds-button insurance-row-trigger";
-        trigger.textContent = "⋯";
+        trigger.innerHTML = treatmentIcon("ellipsis");
         trigger.setAttribute("aria-expanded", "false");
         const controls = document.createElement("div");
         controls.className = "insurance-board-controls";
@@ -183,7 +183,7 @@ function createInsuranceEditor(client) {
       }
       const add = document.createElement("button");
       add.type = "button";
-      add.className = "ds-button";
+      add.className = "ds-button insurance-add";
       add.textContent = "Add insurer";
       add.setAttribute("aria-label", `Add insurer to ${label}`);
       add.addEventListener("click", () => {

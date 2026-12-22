@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { openSignIn, openWorkspace } from './workspace-fixture.mjs';
 
@@ -813,7 +812,7 @@ test('manager edits financing guidance twice as plain text', async ({ page }) =>
   for (const value of ['First draft', '<b>Updated</b>']) {
     await edit.click();
     await expect(dialog.getByRole('group', { name: 'Guidance shown to advisors' })).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: 'Application link' })).toBeVisible();
+    await expect(dialog.getByRole('group', { name: 'Application link (optional)' })).toBeVisible();
     await dialog.getByLabel('What it is').fill(value);
     await expect(dialog.locator('.template-toolbar button').first()).toHaveText('Save guidance');
     if (process.env.RENUE_UX_SCREENSHOTS) await dialog.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/financing-actions.png' });
@@ -915,57 +914,36 @@ test('guide actions stay visible and all dismissal paths protect changes', async
   await expect(edit).toBeFocused();
 });
 
-for (const [view, editorName, fieldName, linkLabel, settingName] of [
-  ['financing', 'Edit CareCredit', 'What it is', 'Open CareCredit link settings for all clinics', 'Edit CareCredit link'],
-  ['financing', 'Edit Advance Care', 'What it is', 'Open Advance Care link settings for all clinics', 'Edit Advance Care link'],
-  ['travel', 'Edit Access-A-Ride', 'Coverage', 'Open Access-A-Ride link and phone settings for all clinics', 'Edit Access-A-Ride link']
+for (const [view, editorName, fieldName, urlLabel, screenshot] of [
+  ['financing', 'Edit CareCredit', 'What it is', 'Application URL', 'carecredit-inline'],
+  ['financing', 'Edit Advance Care', 'What it is', 'Application URL', 'advance-care-inline'],
+  ['travel', 'Edit Access-A-Ride', 'Coverage', 'Website', 'access-a-ride-inline'],
+  ['travel', 'Edit MASS', 'Coverage', 'Website', 'mass-inline']
 ]) {
-  test(`manager settings shortcut preserves the ${editorName} draft`, async ({ page, context }, testInfo) => {
-    await context.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
-    const stub = fileURLToPath(new URL('./supabase-fixture.js', import.meta.url));
-    await context.route('**/cdn.jsdelivr.net/**/supabase.js', route =>
-      route.fulfill({ path: stub, contentType: 'application/javascript' }));
-    await context.route('https://*.supabase.co/**', route => route.abort());
-    await openWorkspace(page, 'light', `${view}-title`);
-    if (view === 'treatment') await clinic(page, 'CHELSEA').click();
+  test(`manager edits ${editorName} contacts and guidance inline`, async ({ page }) => {
+    await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+    await openWorkspace(page, process.env.RENUE_CAPTURE_THEME || 'dark', `${view}-title`);
     const edit = page.getByRole('button', { name: editorName, exact: true });
     await edit.click();
-    const editor = page.getByRole('dialog');
-    const draft = editor.getByLabel(fieldName);
-    await expect(draft).toBeFocused();
-    await draft.fill('Unsaved fixture draft');
-    if (view === 'financing') {
-      await page.keyboard.press('Tab');
-      await page.keyboard.press('Tab');
-      await page.keyboard.press('Tab');
+    const editor = page.getByRole('dialog', { name: editorName });
+    await editor.getByLabel(fieldName).fill('Updated fixture guidance');
+    await editor.getByLabel(urlLabel, { exact: true }).fill('https://example.test/inline');
+    if (view === 'travel') await editor.getByLabel('Telephone or mobile').fill('+1 212 555 0199');
+    if (editorName === 'Edit MASS') await editor.getByLabel('Email').fill('mass@example.test');
+    if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/' + screenshot + '.png' });
+    await editor.getByRole('button', { name: 'Save guidance' }).click();
+    await expect(editor).toBeHidden();
+    await expect(page.getByText('Updated fixture guidance', { exact: false }).first()).toBeVisible();
+    await edit.click();
+    await expect(editor.getByLabel(urlLabel, { exact: true })).toHaveValue('https://example.test/inline');
+    await editor.getByRole('button', { name: 'Cancel' }).click();
+    await page.getByLabel('Workspace view').selectOption('advisor');
+    if (view === 'travel') {
+      await expect(page.locator('a[href="https://example.test/inline"]')).toBeVisible();
+      await expect(page.locator('a[href="tel:+12125550199"]')).toBeVisible();
     } else {
-      await page.keyboard.press('Shift+Tab');
+      await expect(page.getByRole('button', { name: /Copy .* link/ }).first()).toBeVisible();
     }
-    const link = editor.getByRole('link', { name: `${linkLabel} (opens in a new tab)`, exact: true });
-    await expect(link).toBeFocused();
-    await editor.screenshot({ path: testInfo.outputPath('editor.png') });
-    const opened = page.waitForEvent('popup');
-    await page.keyboard.press('Enter');
-    const settings = await opened;
-    await settings.locator('#staff-sign-in input[name=email]').fill('alex@example.test');
-    await settings.locator('#sign-in-password').fill('fixture-only');
-    await settings.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await expect(settings).toHaveURL(/#manage-clinic-data-title$/);
-    if (view === 'treatment') {
-      await expect(settings.getByRole('heading', { name: settingName, exact: true })).toBeFocused();
-      await expect(settings.getByLabel('Clinic to manage')).toHaveValue('CHELSEA');
-      await expect(settings.getByRole('button', { name: 'Edit Chelsea prices' })).toBeVisible();
-    } else {
-      await expect(settings.getByRole('button', { name: settingName, exact: true })).toBeFocused();
-      if (view === 'travel') {
-        await settings.keyboard.press('Tab');
-        await expect(settings.getByRole('button', { name: 'Edit Access-A-Ride phone' })).toBeFocused();
-      }
-    }
-    await settings.close();
-    await expect(editor).toBeVisible();
-    await expect(link).toBeFocused();
-    await expect(draft).toHaveValue('Unsaved fixture draft');
   });
 }
 
@@ -1132,7 +1110,8 @@ test('managers add and archive financing and vitamins while advisors retain publ
   await finance.getByLabel('Title').fill('Synthetic financing');
   await finance.getByLabel('What it is').fill('Fixture description');
   await finance.getByLabel('Terms').fill('Fixture terms');
-  await finance.getByLabel('Website').fill('https://example.test/financing');
+  await finance.getByLabel('Application URL').fill('https://example.test/financing');
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/financing-add.png' });
   await finance.getByRole('button', { name: 'Save entry' }).click();
   const financingEdit = page.getByRole('button', { name: 'Edit Synthetic financing' });
   await expect(financingEdit).toBeFocused();
@@ -1192,7 +1171,8 @@ test('desktop clinic selector remains readable after scroll and zoom', async ({ 
     window.fixtureStaffRole = 'manager';
     window.fixtureClinicNames = { CHELSEA: clinicName };
   }, name);
-  await openWorkspace(page, 'light', 'manage-clinic-data-title');
+  await openWorkspace(page, 'dark', 'manage-clinic-data-title');
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.locator('label[for=clinic-management-picker]').screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/clinic-glyph-' + browserName + '.png' });
   await page.evaluate(() => { document.documentElement.style.zoom = '125%'; });
   const picker = page.getByLabel('Clinic to manage');
   await picker.selectOption('CHELSEA');

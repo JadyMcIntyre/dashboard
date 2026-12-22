@@ -578,6 +578,8 @@
 }
 .insurance-board-card:has([aria-invalid="true"])::before {
   content: "Duplicate";
+  grid-column: 1 / -1;
+  padding-inline: var(--ds-2);
   font-size: var(--ds-type-small);
   font-weight: 600;
   color: var(--ds-accent);
@@ -686,3 +688,81 @@
   display: grid;
   gap: var(--ds-3);
 }
+
+.insurance-board {
+  gap: var(--ds-4);
+}
+
+.insurance-board-lane {
+  border: 0;
+  gap: var(--ds-3);
+}
+
+.insurance-board-lane h4 { font-weight: 680; }
+.insurance-board-card {
+  background: var(--ds-surface);
+  border: 0;
+  padding: var(--ds-1);
+  align-items: center;
+}
+.insurance-board-card > input {
+  border-color: transparent;
+  background: transparent;
+}
+.insurance-board-card > input:hover { border-color: var(--ds-border); }
+.insurance-board-card > input:focus-visible { border-color: var(--ds-accent); }
+.insurance-row-trigger { border-color: transparent; align-self: center; }
+.insurance-add { justify-self: start; }
+.insurance-board-controls:popover-open { gap: var(--ds-2); padding: var(--ds-3); border: 0; }
+.insurance-board-controls .insurance-remove { border-color: transparent; }
+
+.editor-mode-heading [role="group"] {
+  gap: 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-raised);
+  padding: 2px;
+}
+.editor-mode-heading [role="group"] button { border: 0; }
+.editor-mode-heading [aria-pressed="true"] {
+  color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+}
+
+.clinic-management-field { min-inline-size: 0; }
+.clinic-management-field > label {
+  display: block;
+  padding-inline: .2em;
+  padding-block: .12em;
+  line-height: 1.5;
+  overflow: visible;
+  font-kerning: none;
+  white-space: normal;
+}
+
+:is(.guidance-contact-group, .transport-contact-fields) {
+  border: 0;
+  border-block-start: 1px solid var(--ds-border);
+  padding: var(--ds-3) 0 0;
+  margin-block-start: var(--ds-3);
+  display: grid;
+  gap: var(--ds-3);
+  min-inline-size: 0;
+}
+:is(.guidance-contact-group, .transport-contact-fields, [data-guidance-editor="dashboard_financing"] fieldset) > legend {
+  font-weight: 700;
+  font-size: var(--ds-type-body);
+  padding-inline: 0 var(--ds-2);
+  margin-block-end: var(--ds-2);
+}
+[data-guidance-editor="dashboard_travel"] { width: min(680px, calc(100% - 32px)); }
+
+#vitamin-editor { width: min(1100px, calc(100% - 40px)); }
+#vitamin-editor[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
+#vitamin-editor form { min-height: 0; grid-template-rows: minmax(0, 1fr) auto auto; }
+.vitamin-editor-layout { overflow-y: auto; gap: clamp(20px, 3vw, 40px); padding: var(--ds-1); }
+.vitamin-entry-group { display: grid; gap: var(--ds-2); padding-block: var(--ds-2); border-top: 1px solid var(--ds-border); }
+#vitamin-editor .template-toolbar { border-top: 1px solid var(--ds-border); padding-top: var(--ds-3); }
+
+.resource-card-heading { display: flex; align-items: start; justify-content: space-between; gap: var(--ds-2); }
+[data-mode="manager"] #resources-list .resource-card { grid-template-rows: auto auto 1fr; }

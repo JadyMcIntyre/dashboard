@@ -69,17 +69,7 @@ function applyContactDirectory({ organization, clinicsById, emails }) {
     if (template.locationId) template.subtitle = clinicLocations[template.locationId]?.name || template.subtitle;
   }
 
-  financingClientLinks.carecredit.url = organization.carecredit_url;
-  financingClientLinks.advancecare.url = organization.advance_care_url;
-  for (const resource of resources) {
-    resource.url = resolveContactReferences(resource.sourceUrl ??= resource.url);
-  }
-
-  document.querySelector("#organization-fax").textContent = organization.fax;
-  document.querySelector("#access-a-ride-link").href = organization.access_a_ride_url;
-  const transportPhone = document.querySelector("#access-a-ride-phone");
-  transportPhone.textContent = organization.access_a_ride_phone;
-  transportPhone.href = "tel:" + organization.access_a_ride_phone.replace(/\D/g, "");
+  renderOrganizationContacts();
   document.querySelector(".email-count").textContent = emails.length + (emails.length === 1 ? " contact" : " contacts");
 
   const emailRows = emails.map(({ label, email }) => {
@@ -306,4 +296,25 @@ function createClinicContactEditor(client) {
     setSaving(false);
     renderContacts();
   };
+}
+
+function renderOrganizationContacts() {
+  const organization = organizationContacts;
+  financingClientLinks.carecredit.url = organization.carecredit_url;
+  financingClientLinks.advancecare.url = organization.advance_care_url;
+  for (const resource of resources) {
+    resource.url = resolveContactReferences(resource.sourceUrl ??= resource.url);
+  }
+
+  document.querySelector("#organization-fax").textContent = organization.fax;
+  const transportSite = document.querySelector("#access-a-ride-link");
+  transportSite.hidden = !guidanceWebsite(organization.access_a_ride_url);
+  if (transportSite.hidden) transportSite.removeAttribute("href");
+  else transportSite.href = organization.access_a_ride_url;
+  const transportPhone = document.querySelector("#access-a-ride-phone");
+  transportPhone.textContent = organization.access_a_ride_phone;
+  transportPhone.hidden = !guidancePhone(organization.access_a_ride_phone);
+  if (transportPhone.hidden) transportPhone.removeAttribute("href");
+  else transportPhone.href = "tel:" + guidancePhone(organization.access_a_ride_phone);
+  renderResources();
 }

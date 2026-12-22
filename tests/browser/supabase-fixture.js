@@ -129,6 +129,20 @@
         return query;
       },
       async rpc(name, args) {
+        if (name === 'save_guidance_and_contacts') {
+          if (window.fixtureFailedWrite === args.guide_table) return { data: null, error: { code: 'fixture' } };
+          const rows = data[args.guide_table];
+          const row = rows.find(item => item.card === args.guide_card);
+          if ((row?.revision ?? null) !== args.expected_revision ||
+              Object.entries(args.previous).some(([key, value]) => data.organization_contacts[key] !== value)) {
+            return { data: null, error: { code: '40001' } };
+          }
+          const result = { card: args.guide_card, paragraphs: args.guide_paragraphs, revision: row ? row.revision + 1 : 0 };
+          if (row) Object.assign(row, result);
+          else rows.push(result);
+          Object.assign(data.organization_contacts, args.details);
+          return { data: { ...result }, error: null };
+        }
         if (name === 'archive_transport_entry') {
           const row = data.dashboard_transport_entries.find(item => item.id === args.entry_id && item.revision === args.expected_revision);
           if (row) Object.assign(row, { archived: true, revision: row.revision + 1 });

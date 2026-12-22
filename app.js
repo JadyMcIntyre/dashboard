@@ -1109,12 +1109,16 @@ function renderResources() {
     && (category === "all" || resource.category === category)
     && `${resource.title} ${resource.note} ${resource.stage || ""} ${resource.category}`.toLocaleLowerCase().includes(query));
   document.querySelector("#resource-count").textContent = `${visible.length} ${visible.length === 1 ? "resource" : "resources"}`;
+  const manager = document.querySelector(".workspace-shell").dataset.mode === "manager";
   resourcesList.innerHTML = visible.length ? visible.map((resource) => `
     <article class="resource-card ds-card">
-      <div class="resource-tags"><span>${escapeHtml(resource.category)}</span>${resource.stage ? `<span>${escapeHtml(resource.stage)}</span>` : ""}</div>
+      <div class="resource-card-heading">
+        <div class="resource-tags"><span>${escapeHtml(resource.category)}</span>${resource.stage ? `<span>${escapeHtml(resource.stage)}</span>` : ""}</div>
+        ${resourceEditingEnabled ? `<button class="ds-icon-button" type="button" data-edit-resource="${resource.index}" aria-label="${resource.archived ? "Manage archived resource" : "Edit resource"}">${treatmentIcon("pen")}</button>` : ""}
+      </div>
       <h3 class="resource-title">${escapeHtml(resource.title)}</h3>
       <p>${escapeHtml(resource.note)}</p>
-      <div class="resource-actions">${document.querySelector(".workspace-shell").dataset.mode !== "manager" && /^(https?:\/\/|\.\/resources\/forms\/)/i.test(resource.url) ? `<a class="ds-button" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener">${resource.format === "pdf" ? "Open PDF" : "Open link"}</a>` : ""}${resourceEditingEnabled ? `<button class="ds-button" type="button" data-edit-resource="${resource.index}" aria-label="${resource.archived ? "Manage archived resource" : "Edit resource"}">${treatmentIcon("pen")}</button>` : ""}</div>
+      ${!manager && /^(https?:\/\/|\.\/resources\/forms\/)/i.test(resource.url) ? `<div class="resource-actions"><a class="ds-button" href="${escapeHtml(resource.url)}" target="_blank" rel="noopener">${resource.format === "pdf" ? "Open PDF" : "Open link"}</a></div>` : ""}
     </article>`).join("")
     : `<p class="insurance-empty">${showingArchivedResources ? "No matching archived resources." : "No matching resources."}</p>`;
 }

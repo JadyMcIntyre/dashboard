@@ -496,7 +496,10 @@
 <section class="panel workspace-panel ds-work-view" data-workspace-view="manage-clinic-data-title" aria-labelledby="manage-clinic-data-title" hidden>
   <h2 class="visually-hidden" id="manage-clinic-data-title">Manage clinic data</h2>
   <div class="clinic-management-header">
-    <label class="ds-field">Clinic to manage<select class="ds-input" id="clinic-management-picker" aria-describedby="clinic-management-scope"></select></label>
+    <div class="ds-field clinic-management-field">
+      <label for="clinic-management-picker">Clinic to manage</label>
+      <select class="ds-input" id="clinic-management-picker" aria-describedby="clinic-management-scope"></select>
+    </div>
     <p class="view-description" id="clinic-management-scope">This selects the clinic you edit. Your working clinic above stays selected.</p>
     <p id="clinic-management-selected" class="clinic-management-selected"></p>
     <div class="template-toolbar" id="clinic-lifecycle-actions" hidden>
@@ -635,10 +638,14 @@
       <label class="ds-field">Price (USD)<input class="ds-input" type="number" name="price" min="0.01" max="999999.99" step="0.01" required/></label>
       <label class="ds-field">Summary<textarea class="ds-input" name="summary" maxlength="1000" rows="2" required></textarea></label>
       <p class="view-description" id="vitamin-list-help">Press Enter to add each ingredient or benefit.</p>
+      <div class="vitamin-entry-group">
       <label class="ds-field">Ingredients<input class="ds-input" name="ingredients" maxlength="4000" aria-describedby="vitamin-list-help"/></label>
       <ul data-vitamin-list="ingredients"></ul>
+      </div>
+      <div class="vitamin-entry-group">
       <label class="ds-field">Benefits<input class="ds-input" name="benefits" maxlength="4000" aria-describedby="vitamin-list-help"/></label>
       <ul data-vitamin-list="benefits"></ul>
+      </div>
     </fieldset>
     <section aria-label="Advisor preview"><h4>Advisor preview</h4><div id="vitamin-editor-preview"></div></section>
     </div>

@@ -18,7 +18,7 @@ const icons = {
   activity: lucide.Activity, info: lucide.Info, 'arrow-up-right': lucide.ArrowUpRight,
   check: lucide.Check, close: lucide.X, inbox: lucide.Inbox,
   user: lucide.UserRound, 'account-toggle': lucide.ChevronsUpDown, palette: lucide.Palette,
-  pen: lucide.Pencil, eye: lucide.Eye, trash: lucide.Trash2, phone: lucide.Phone, copy: lucide.Copy, sun: lucide.Sun, moon: lucide.Moon
+  ellipsis: lucide.Ellipsis, pen: lucide.Pencil, eye: lucide.Eye, trash: lucide.Trash2, phone: lucide.Phone, copy: lucide.Copy, sun: lucide.Sun, moon: lucide.Moon
 };
 
 const symbols = Object.entries(icons).map(([name, nodes]) => {

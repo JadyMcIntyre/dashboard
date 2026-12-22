@@ -1,3 +1,31 @@
+function guidanceWebsite(value) {
+  if (!/^https?:\/\/[^\s]+$/i.test(value || "")) return "";
+  try {
+    const url = new URL(value);
+    return url.hostname && !url.username && !url.password ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+const guidanceEmail = value => /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(value || "") ? value : "";
+const guidancePhone = value => /^\+?[\d(). -]{5,40}$/.test(value || "") && (value.match(/\d/g) || []).length >= 5
+    ? value.replace(/[^+\d]/g, "") : "";
+const guidanceLink = (href, label) => href ? `<a class="ds-button" href="${escapeHtml(href)}" target="_blank" rel="noopener">${label}</a>` : "";
+
+function validGuidanceContacts({ website, email, phone }) {
+  return (!website || guidanceWebsite(website)) && (!email || guidanceEmail(email)) && (!phone || guidancePhone(phone));
+}
+
+function guidanceContactLinks(row, financing) {
+  const links = [
+    guidanceLink(guidanceWebsite(row.website), financing ? "Open application" : "Website"),
+    guidanceEmail(row.email) && guidanceLink("mailto:" + encodeURIComponent(row.email).replace("%40", "@"), "Email"),
+    guidancePhone(row.phone) && guidanceLink("tel:" + guidancePhone(row.phone), "Call")
+  ].filter(Boolean);
+  return links.length ? `<div class="transport-links" data-guidance-links>${links.join("")}</div>` : "";
+}
+
 function createGuidanceEditor(client, table, cards) {
   const dialog = document.createElement("dialog");
   dialog.className = "ds-dialog";
@@ -5,7 +33,7 @@ function createGuidanceEditor(client, table, cards) {
   dialog.setAttribute("aria-labelledby", table);
   dialog.innerHTML = `<form>
     <h3 id="${table}"></h3>
-    <div class="view-description" data-guidance-settings hidden><a class="ds-button" target="_blank" rel="noopener"></a></div>
+    <fieldset data-guidance-settings hidden></fieldset>
     <fieldset></fieldset>
     <p role="status"></p>
     <div class="template-toolbar">
@@ -16,18 +44,10 @@ function createGuidanceEditor(client, table, cards) {
   document.body.append(dialog);
   const form = dialog.querySelector("form");
   const settings = form.querySelector("[data-guidance-settings]");
-  const fields = form.querySelector("fieldset");
+  const fields = form.querySelector("fieldset:not([data-guidance-settings])");
   const financing = table === "dashboard_financing";
-  if (financing) {
-    const link = settings.querySelector("a");
-    const section = document.createElement("section");
-    section.className = "financing-editor-settings";
-    const heading = document.createElement("h4");
-    heading.textContent = "Application link";
-    settings.replaceChildren(section);
-    section.append(heading, link);
-    fields.after(settings);
-  }
+  settings.className = "guidance-contact-group";
+  fields.after(settings);
   const status = form.querySelector("[role=status]");
   const cancel = form.querySelector('[type="button"]');
   const save = form.querySelector('[type="submit"]');
@@ -38,7 +58,7 @@ function createGuidanceEditor(client, table, cards) {
   function close() {
     selection = null;
     dialog.close();
-    fields.disabled = save.disabled = cancel.disabled = false;
+    settings.disabled = fields.disabled = save.disabled = cancel.disabled = false;
   }
 
   cancel.onclick = close;
@@ -63,10 +83,30 @@ function createGuidanceEditor(client, table, cards) {
     (financing ? card.host.querySelector(".financing-option-heading") || card.host : card.host).append(edit);
     card.edit = edit;
     edit.onclick = () => {
-      selection = { card, row: catalog.find(row => row.card === card.key) };
+      const row = catalog.find(row => row.card === card.key);
+      const previous = Object.fromEntries(Object.values(card.shared || {}).map(key => [key, organizationContacts?.[key] ?? ""]));
+      selection = { card, row, previous };
       dialog.querySelector("h3").textContent = label;
-      settings.hidden = !card.settings;
-      if (card.settings) configureManagerSettingsLink(settings.querySelector("a"), ...card.settings);
+      settings.hidden = !card.contacts;
+      settings.replaceChildren();
+      if (card.contacts) {
+        const legend = document.createElement("legend");
+        legend.textContent = financing ? "Application link (optional)" : "Contact details (optional)";
+        settings.append(legend);
+        for (const key of card.contacts) {
+          const label = document.createElement("label");
+          label.className = "ds-field";
+          label.textContent = { website: financing ? "Application URL" : "Website", email: "Email", phone: "Telephone or mobile" }[key];
+          const input = document.createElement("input");
+          input.className = "ds-input";
+          input.name = key;
+          input.type = { website: "url", email: "email", phone: "tel" }[key];
+          input.maxLength = { website: 1000, email: 254, phone: 40 }[key];
+          input.value = card.shared?.[key] ? previous[card.shared[key]] : row?.[key] || "";
+          label.append(input);
+          settings.append(label);
+        }
+      }
       status.textContent = "";
       fields.replaceChildren(...card.nodes.map((node, index) => {
         const label = document.createElement("label");
@@ -96,9 +136,15 @@ function createGuidanceEditor(client, table, cards) {
     for (const card of cards) {
       card.edit.hidden = !catalog || !["manager", "owner"].includes(role);
       const copy = card.host.querySelector("[data-copy-financing]");
-      if (copy) copy.hidden = ["manager", "owner"].includes(role);
       const values = catalog?.find(row => row.card === card.key)?.paragraphs || card.defaults;
       card.nodes.forEach((node, index) => { node.textContent = (node.nodeType === Node.TEXT_NODE ? " " : "") + values[index]; });
+      const manager = ["manager", "owner"].includes(role);
+      const source = catalog?.find(row => row.card === card.key);
+      if (copy) copy.hidden = manager || !guidanceWebsite(organizationContacts?.[card.shared?.website]);
+      card.host.querySelector("[data-guidance-links]")?.remove();
+      if (source && card.contacts && !card.shared) {
+        card.host.insertAdjacentHTML("beforeend", guidanceContactLinks(source, financing));
+      }
     }
     document.dispatchEvent(new Event("workspace-data-ready"));
   }
@@ -107,27 +153,44 @@ function createGuidanceEditor(client, table, cards) {
     event.preventDefault();
     if (!selection || save.disabled) return;
     const request = selection;
-    const { card, row } = request;
+    const { card, row, previous } = request;
     const paragraphs = Array.from(fields.querySelectorAll("textarea"), input => input.value.trim());
     if (paragraphs.some(value => !value || value.length > 1000)) {
       status.textContent = "Enter 1–1000 characters in each field.";
       return;
     }
-    fields.disabled = save.disabled = cancel.disabled = true;
+    const contacts = Object.fromEntries((card.contacts || []).map(key => [key, form.elements[key].value.trim()]));
+    if (!validGuidanceContacts(contacts)) {
+      status.textContent = "Enter a valid HTTP(S) address, email or telephone number.";
+      return;
+    }
+    const details = Object.fromEntries(Object.entries(card.shared || {}).map(([field, key]) => [key, contacts[field]]));
+    const patch = card.shared ? { paragraphs } : { paragraphs, ...contacts };
+    settings.disabled = fields.disabled = save.disabled = cancel.disabled = true;
     status.textContent = "Saving…";
     try {
       const query = row
-        ? client.from(table).update({ paragraphs, revision: row.revision + 1 })
+        ? client.from(table).update({ ...patch, revision: row.revision + 1 })
             .eq("card", card.key).eq("revision", row.revision)
-        : client.from(table).insert({ card: card.key, paragraphs });
-      const { data, error } = await query.select("*").maybeSingle();
+        : client.from(table).insert({ card: card.key, ...patch });
+      const { data, error } = card.shared ? await client.rpc("save_guidance_and_contacts", {
+        guide_table: table, guide_card: card.key, expected_revision: row?.revision ?? null,
+        guide_paragraphs: paragraphs, details, previous
+      }) : await query.select("*").maybeSingle();
       if (selection !== request) return;
       if (!data || error) {
-        status.textContent = !error || error.code === "23505"
+        status.textContent = !error || ["23505", "40001"].includes(error.code)
           ? "Guidance changed. Reload and try again." : "Could not save guidance. Try again.";
         return;
       }
       catalog = [...catalog.filter(item => item.card !== card.key), data];
+      if (card.shared) {
+        Object.assign(organizationContacts, details);
+        renderOrganizationContacts();
+        renderMessages();
+        renderVoicemails();
+        document.dispatchEvent(new Event("organization-contacts-changed"));
+      }
       refresh();
       showToast("Guidance saved.");
     } catch {
@@ -155,14 +218,15 @@ function createFinancingEditor(client) {
   renderFinancingOptions();
   const keys = ["carecredit", "advancecare", "hsa", "fsa"];
   const settings = {
-    carecredit: ["carecredit_url", "Open CareCredit link settings for all clinics"],
-    advancecare: ["advance_care_url", "Open Advance Care link settings for all clinics"]
+    carecredit: "carecredit_url",
+    advancecare: "advance_care_url"
   };
   const cards = Array.from(financingContentContainer.querySelectorAll("article"), (host, index) => {
     const paragraphs = Array.from(host.querySelectorAll("p"));
     return {
       key: keys[index], host, title: host.querySelector("h3").textContent,
-      settings: settings[keys[index]],
+      contacts: ["website"],
+      shared: settings[keys[index]] ? { website: settings[keys[index]] } : null,
       labels: paragraphs.map(p => p.querySelector("strong").textContent.slice(0, -1)),
       nodes: paragraphs.map(p => p.lastChild)
     };
@@ -182,9 +246,8 @@ function createTravelEditor(client) {
     const host = heading.closest("aside").querySelector(".transport-support-details");
     cards.push({
       key, host, title: heading.textContent,
-      settings: key === "access"
-        ? ["access_a_ride_url", "Open Access-A-Ride link and phone settings for all clinics"]
-        : null,
+      contacts: key === "access" ? ["website", "phone"] : ["website", "email", "phone"],
+      shared: key === "access" ? { website: "access_a_ride_url", phone: "access_a_ride_phone" } : null,
       labels: ["Coverage", "Eligibility", "Booking instructions"],
       nodes: [heading.parentElement.querySelector(".transport-area"), ...host.querySelectorAll("p")]
     });
@@ -222,6 +285,8 @@ function createAdditionalGuidanceEditor(client, financing = false) {
     dialog.querySelector('[name="coverage"]').previousSibling.textContent = "What it is";
     dialog.querySelector('[name="eligibility"]').previousSibling.textContent = "How it works";
     dialog.querySelector('[name="booking"]').previousSibling.textContent = "Terms";
+    dialog.querySelector('[name="website"]').previousSibling.textContent = "Application URL";
+    dialog.querySelector(".transport-contact-fields legend").textContent = "Application link (optional)";
     dialog.querySelector('[name="email"]').closest("label").remove();
     dialog.querySelector('[name="phone"]').closest("label").remove();
     document.body.append(dialog);
@@ -234,19 +299,6 @@ function createAdditionalGuidanceEditor(client, financing = false) {
   const fields = ["title", "coverage", "eligibility", "booking", "website", ...(financing ? [] : ["email", "phone"])];
   const table = () => client.from(financing ? "dashboard_financing_entries" : "dashboard_transport_entries");
   const noun = financing ? "financing option" : "transport entry";
-  function site(value) {
-    if (!/^https?:\/\/[^\s]+$/i.test(value || "")) return "";
-    try {
-      const url = new URL(value);
-      return url.hostname && !url.username && !url.password ? url.href : "";
-    } catch {
-      return "";
-    }
-  }
-  const email = value => /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(value || "") ? value : "";
-  const phone = value => /^\+?[\d(). -]{5,40}$/.test(value || "") && (value.match(/\d/g) || []).length >= 5
-    ? value.replace(/[^+\d]/g, "") : "";
-  const link = (href, label) => href ? `<a class="ds-button" href="${escapeHtml(href)}" target="_blank" rel="noopener">${label}</a>` : "";
   let catalog = null;
   let role;
   let selection;
@@ -271,9 +323,7 @@ function createAdditionalGuidanceEditor(client, financing = false) {
     root.innerHTML = (catalog || []).filter(row => !row.archived).map(row => `<article class="transport-support ds-card">
       <h3>${escapeHtml(row.title)}</h3>
       <div class="transport-support-details"><p>${escapeHtml(row.coverage)}</p>${row.eligibility ? `<p>${escapeHtml(row.eligibility)}</p>` : ""}<p>${escapeHtml(row.booking)}</p>
-        ${link(site(row.website), financing ? "Open application" : "Website")}
-        ${email(row.email) ? link("mailto:" + encodeURIComponent(email(row.email)).replace("%40", "@"), "Email") : ""}
-        ${phone(row.phone) ? link("tel:" + phone(row.phone), "Call") : ""}
+        ${guidanceContactLinks(row, financing)}
         ${canEdit() ? `<button class="ds-button" type="button" data-transport-entry="${escapeHtml(row.id)}"
           aria-label="Edit ${escapeHtml(row.title)}">${treatmentIcon("pen")}</button>` : ""}
       </div></article>`).join("");
@@ -307,8 +357,7 @@ function createAdditionalGuidanceEditor(client, financing = false) {
       status.textContent = "Complete each field before saving.";
       return;
     }
-    if (!archived && ((changes.website && !site(changes.website)) || (changes.email && !email(changes.email))
-        || (changes.phone && !phone(changes.phone)))) {
+    if (!archived && !validGuidanceContacts(changes)) {
       status.textContent = "Enter a valid HTTP(S) website, email address or telephone number.";
       return;
     }
