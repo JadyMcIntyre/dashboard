@@ -15,7 +15,23 @@ function createSharedTemplateEditor(client, kind) {
   const create = panel.querySelector("[data-new-shared-message]");
   const availability = panel.querySelector("[data-shared-message-availability]");
   const cancel = form.querySelector("[data-cancel-shared-message]");
-  const columns = "message_key,title,body,clinic_id,revision";
+  const columns = "message_key,title,body,clinic_id,revision,deleted";
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "ds-button";
+  remove.textContent = "Delete template";
+  cancel.after(remove);
+  const confirm = document.createElement("dialog");
+  confirm.className = "ds-dialog";
+  confirm.setAttribute("aria-label", "Delete company template");
+  confirm.innerHTML = `<h3>Delete company template?</h3><p data-impact></p>
+    <div class="template-toolbar">
+      <button class="ds-button" type="button" autofocus>Keep editing</button>
+      <button class="ds-button" type="button">Delete template</button>
+    </div>`;
+  dialog.after(confirm);
+  const [keepEditing, confirmDelete] = confirm.querySelectorAll("button");
+  let selectedRow = null;
   let catalog = null;
   let role = null;
   let selectedKey;
@@ -62,6 +78,8 @@ function createSharedTemplateEditor(client, kind) {
 
   function openEditor(row = null) {
     if (save.disabled) return;
+    selectedRow = row;
+    remove.hidden = !row;
     selectedKey = row?.default_message_key || keyPrefix + crypto.randomUUID();
     dialog.querySelector(":scope > h3").textContent = `${row ? "Edit" : "New"} shared ${labelText}`;
     title.value = row?.title || "";
@@ -82,7 +100,21 @@ function createSharedTemplateEditor(client, kind) {
     if (save.disabled) event.preventDefault();
   });
 
-  form.addEventListener("submit", async event => {
+  remove.addEventListener("click", () => {
+    const scope = clinicLocations[selectedRow.clinic_id]?.name || "all clinics";
+    confirm.querySelector("[data-impact]").textContent =
+      `“${selectedRow.title}” will be removed from company templates and advisor search for ${scope}.`;
+    confirm.showModal();
+  });
+  keepEditing.addEventListener("click", () => confirm.close());
+  confirm.addEventListener("close", () => { if (dialog.open) remove.focus(); });
+  confirmDelete.addEventListener("click", () => {
+    const { title, body, clinic_id } = selectedRow;
+    confirm.close();
+    void write({ title, body, clinic_id, deleted: true });
+  });
+
+  form.addEventListener("submit", event => {
     event.preventDefault();
     if (panel.hidden || save.disabled) return;
     const changes = { title: title.value.trim(), body: body.value.trim(), clinic_id: clinic.value || null };
@@ -91,11 +123,18 @@ function createSharedTemplateEditor(client, kind) {
       return;
     }
 
+    void write(changes);
+  });
+
+  async function write(changes) {
+    if (panel.hidden || save.disabled) return;
+    const deleted = Boolean(changes.deleted);
+    const verb = deleted ? "delete" : "save";
     const currentCatalog = catalog;
     const key = selectedKey;
     const original = catalog.get(key);
-    save.disabled = cancel.disabled = true;
-    status.textContent = "Saving…";
+    save.disabled = cancel.disabled = remove.disabled = true;
+    status.textContent = deleted ? "Deleting…" : "Saving…";
     try {
       const table = client.from(tableName);
       const query = original
@@ -107,22 +146,22 @@ function createSharedTemplateEditor(client, kind) {
       if (error || !data) {
         status.textContent = !data && (!error || error.code === "23505")
           ? `This ${labelText} changed. Reload the dashboard and try again.`
-          : `Could not save the ${labelText}. Try again.`;
+          : `Could not ${verb} the ${labelText}. Try again.`;
         return;
       }
       catalog.set(key, data);
-      overrides.set(key, changes);
+      overrides.set(key, data);
       dialog.close();
       refresh();
-      list.querySelector(`[data-message-key="${CSS.escape(key)}"]`)?.focus();
+      (list.querySelector(`[data-message-key="${CSS.escape(key)}"]`) || create).focus();
       document.dispatchEvent(new Event(`shared-${kind}-updated`));
-      showToast(isVoicemail ? "Shared voicemail script saved." : "Shared message saved.");
+      showToast(`Company ${labelText} ${deleted ? "deleted" : "saved"}.`);
     } catch {
-      if (dialog.open) status.textContent = `Could not save the ${labelText}. Try again.`;
+      if (dialog.open) status.textContent = `Could not ${verb} the ${labelText}. Try again.`;
     } finally {
-      save.disabled = cancel.disabled = false;
+      save.disabled = cancel.disabled = remove.disabled = false;
     }
-  });
+  }
 
   return {
     async fetchCatalog() {
@@ -137,13 +176,14 @@ function createSharedTemplateEditor(client, kind) {
       catalog = rows && new Map(rows.map(row => [row.message_key, row]));
       overrides.clear();
       for (const [key, row] of catalog || []) {
-        overrides.set(key, { title: row.title, body: row.body, clinic_id: row.clinic_id });
+        overrides.set(key, { title: row.title, body: row.body, clinic_id: row.clinic_id, deleted: row.deleted });
       }
       refresh();
     },
     setRole(nextRole) {
       role = nextRole;
       refresh();
+      if (panel.hidden && confirm.open) confirm.close();
       if (panel.hidden && dialog.open) dialog.close();
     }
   };

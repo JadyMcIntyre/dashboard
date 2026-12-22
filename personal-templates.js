@@ -49,7 +49,7 @@ function starterTemplates() {
     ...[...sharedVoicemailOverrides].filter(([key]) => key.startsWith("shared-voicemail-")).map(([key, script]) => ({
       kind: "voicemail", tag: null, default_message_key: key, ...script
     }))
-  ];
+  ].filter(row => !row.deleted);
 }
 
 function templateEditorText(body) {
@@ -253,7 +253,8 @@ function createPersonalTemplateEditors(client) {
         const overrides = new Map(data.filter((row) => row.default_message_key).map((row) => [row.default_message_key, row]));
         rows = starters.map((row) => ({ ...row, ...overrides.get(row.default_message_key) }));
         const starterKeys = new Set(starters.map((row) => row.default_message_key));
-        rows.push(...data.filter((row) => !starterKeys.has(row.default_message_key) && !retiredStarterKeys.has(row.default_message_key)));
+        rows.push(...data.filter((row) => !starterKeys.has(row.default_message_key) && !retiredStarterKeys.has(row.default_message_key)
+          && !(kind === "voicemail" ? sharedVoicemailOverrides : sharedMessageOverrides).get(row.default_message_key)?.deleted));
         render();
         status.textContent = rows.some((row) => !row.removed_from_library) ? "" : "You have no templates. Add one here or browse Community.";
       } catch {

@@ -956,3 +956,46 @@ for (const [view, editorName, fieldName, linkLabel, settingName] of [
     await expect(draft).toHaveValue('Unsaved fixture draft');
   });
 }
+
+test('company template deletion confirms, recovers from failure and removes advisor defaults', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'templates-title');
+  for (const [tab, label] of [['Messages', 'Initial Follow-Up'], ['Voicemail scripts', 'Online Form']]) {
+    await page.getByRole('button', { name: tab, exact: true }).click();
+    const row = page.getByRole('button', { name: new RegExp('Edit shared .*: ' + label) });
+    await row.click();
+    const editor = page.getByRole('dialog', { name: /Edit shared/ });
+    const remove = editor.getByRole('button', { name: 'Delete template' });
+    await remove.click();
+    const confirm = page.getByRole('dialog', { name: 'Delete company template' });
+    await expect(confirm.getByRole('button', { name: 'Keep editing' })).toBeFocused();
+    await expect(confirm).toContainText(label);
+    if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/template-deletion.png' });
+    await page.keyboard.press('Escape');
+    await expect(remove).toBeFocused();
+    await page.evaluate(t => { window.fixtureFailedWrite = t; }, tab === 'Messages' ? 'dashboard_shared_messages' : 'dashboard_shared_voicemails');
+    await remove.click();
+    await confirm.getByRole('button', { name: 'Delete template' }).click();
+    await expect(editor.getByRole('status')).toContainText('Could not delete');
+    await page.evaluate(() => { window.fixtureFailedWrite = null; });
+    await remove.click();
+    await confirm.getByRole('button', { name: 'Delete template' }).click();
+    await expect(row).toBeHidden();
+  }
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await page.getByRole('button', { name: 'Search workspace' }).click();
+  await page.locator('#workspace-search').fill('Initial Follow-Up');
+  await expect(page.getByRole('option', { name: /Initial Follow-Up/ })).toHaveCount(0);
+  await page.locator('#workspace-search').fill('Online Form');
+  await expect(page.getByRole('option', { name: /Online Form/ })).toHaveCount(0);
+});
+
+test('persisted template tombstones hide bundled templates on load', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.fixtureStaffRole = 'manager';
+    window.fixtureSharedVoicemails = [{ message_key: 'voicemail-online-form', title: 'Online Form', body: 'Deleted script', deleted: true }];
+  });
+  await openWorkspace(page, 'light', 'templates-title');
+  await page.getByRole('button', { name: 'Voicemail scripts', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Edit shared voicemail script: Online Form' })).toHaveCount(0);
+});
