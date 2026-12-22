@@ -594,6 +594,9 @@ test('a manager can preview and save a shared default message for advisor search
   await editor.getByLabel('Clinic').selectOption('CHELSEA');
   await editor.getByLabel('Message', { exact: true }).fill('Hi @patient, your appointment is @appointment.');
   await expect(editor.locator('.shared-message-preview')).toHaveText('Hi Sam, your appointment is Tuesday at 2:00 PM.');
+  await expect(editor.getByRole('heading', { name: 'Shared scheduling follow-up' })).toBeVisible();
+  await expect(editor.getByLabel('Advisor preview')).toContainText('Visible to advisors for Chelsea.');
+  if (process.env.RENUE_UX_SCREENSHOTS) await editor.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/shared-message.png' });
   await editor.getByRole('button', { name: 'Save shared message' }).click();
   await expect(editor).toBeHidden();
   await page.getByLabel('Workspace view').selectOption('advisor');
@@ -657,6 +660,9 @@ test('shared voicemail scripts are editable in Manager view and searchable in Ad
   await editor.getByLabel('Title').fill('Shared callback script');
   await editor.getByLabel('Script', { exact: true }).fill('This is @me from Renue Wellness.');
   await expect(editor.locator('.shared-message-preview')).toHaveText('This is Alex from Renue Wellness.');
+  await expect(editor.getByLabel('Advisor preview')).toContainText('Visible to advisors for all clinics.');
+  await expect(editor.locator('.voicemail-body p')).toBeVisible();
+  if (process.env.RENUE_UX_SCREENSHOTS) await editor.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/shared-voicemail.png' });
   await editor.getByRole('button', { name: 'Save shared voicemail script' }).click();
   await expect(editor).toBeHidden();
   await page.getByLabel('Workspace view').selectOption('advisor');

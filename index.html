@@ -207,7 +207,18 @@
       <label class="ds-field">Clinic<select name="clinic" class="ds-input"></select></label>
       <label class="ds-field">Message<textarea name="body" class="ds-input" rows="6" maxlength="10000" required></textarea></label>
       <p class="view-description">Use @patient, @me, @appointment, or @clinic number where needed.</p>
-      <div><h4>Preview</h4><p class="shared-message-preview"></p></div>
+      <section aria-label="Advisor preview">
+        <h4>Advisor preview · Messages</h4>
+        <p class="view-description" data-preview-scope></p>
+        <div class="script-workspace">
+          <article class="script-reading ds-card">
+            <header class="script-preview-heading">
+              <div><p class="script-reading-label">Message preview</p><h3 data-preview-title></h3></div>
+            </header>
+            <div class="shared-message-preview message-body plain-message"></div>
+          </article>
+        </div>
+      </section>
       <p role="status"></p>
       <div class="template-toolbar">
         <button class="ds-button" data-variant="primary" type="submit">Save shared message</button>
@@ -262,7 +273,18 @@
       <label class="ds-field">Clinic<select name="clinic" class="ds-input"></select></label>
       <label class="ds-field">Script<textarea name="body" class="ds-input" rows="6" maxlength="10000" required></textarea></label>
       <p class="view-description">Use @me for the advisor’s name and @clinic number for the clinic’s phone number.</p>
-      <div><h4>Preview</h4><p class="shared-message-preview"></p></div>
+      <section aria-label="Advisor preview">
+        <h4>Advisor preview · Voicemail scripts</h4>
+        <p class="view-description" data-preview-scope></p>
+        <div class="script-workspace">
+          <article class="script-reading ds-card">
+            <header class="script-preview-heading">
+              <div><p class="script-reading-label">Read aloud</p><h3 data-preview-title></h3></div>
+            </header>
+            <div class="shared-message-preview voicemail-body"></div>
+          </article>
+        </div>
+      </section>
       <p role="status"></p>
       <div class="template-toolbar">
         <button class="ds-button" data-variant="primary" type="submit">Save shared voicemail script</button>
@@ -664,4 +686,4 @@
 </div>
 </form>
 </div>
-</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=guidance"></script><script src="./clinic-hours.js?v=clinic-lifecycle"></script><script src="./app.js?v=guidance"></script><script src="./vitamins.js?v=menu-editor"></script><script src="./treatment-pricing.js?v=clinic-lifecycle"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=manager-settings"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=clinic-lifecycle"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js?v=clinic-lifecycle"></script><script src="./treatment-guide-editor.js?v=manager-settings"></script><script src="./shared-details.js?v=manager-settings"></script><script src="./vitamin-editor.js"></script><script src="./guidance-editor.js?v=manager-settings"></script><script src="./staff-access.js?v=manager-settings"></script></body></html>
+</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=guidance"></script><script src="./clinic-hours.js?v=clinic-lifecycle"></script><script src="./app.js?v=guidance"></script><script src="./vitamins.js?v=menu-editor"></script><script src="./treatment-pricing.js?v=clinic-lifecycle"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=manager-settings"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=clinic-lifecycle"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js?v=advisor-preview"></script><script src="./treatment-guide-editor.js?v=manager-settings"></script><script src="./shared-details.js?v=manager-settings"></script><script src="./vitamin-editor.js"></script><script src="./guidance-editor.js?v=manager-settings"></script><script src="./staff-access.js?v=manager-settings"></script></body></html>

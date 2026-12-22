@@ -314,9 +314,6 @@
 :is(#shared-message-editor, #shared-voicemail-editor) [role="status"]:empty { display: none; }
 
 .shared-message-preview {
-  padding: var(--ds-3);
-  border-radius: var(--ds-radius);
-  background: var(--ds-raised);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

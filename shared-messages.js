@@ -47,15 +47,23 @@ function createSharedTemplateEditor(client, kind) {
   }
 
   function renderPreview() {
-    preview.textContent = messagePreviewText(body.value, clinic.value || selectedLocationId)
-      .replace(/(?<![\w@.+-])@patient(?![\w@-])/gi, "Sam")
-      .replace(/(?<![\w@.+-])@appointment(?![\w@-])/gi, "Tuesday at 2:00 PM");
+    const previewClinic = clinic.value || selectedLocationId;
+    const clinicName = clinicLocations[previewClinic]?.name;
+    const scope = clinic.value ? `Visible to advisors for ${clinicName}.` : "Visible to advisors for all clinics.";
+    const example = clinicName ? `Example details for ${clinicName}.` : "Select a working clinic to preview its phone number.";
+    form.querySelector("[data-preview-scope]").textContent = `${scope} ${example}`;
+    form.querySelector("[data-preview-title]").textContent = title.value.trim() || "Untitled " + labelText;
+    const text = messagePreviewText(isVoicemail ? voicemailWithStaffName(body.value) : body.value, previewClinic);
+    if (isVoicemail && text) preview.innerHTML = formatVoicemailForDisplay(text);
+    else preview.textContent = text
+      .replace(patientMention, "Sam")
+      .replace(appointmentMention, "Tuesday at 2:00 PM") || `Enter a ${labelText} to preview it.`;
   }
 
   function openEditor(row = null) {
     if (save.disabled) return;
     selectedKey = row?.default_message_key || keyPrefix + crypto.randomUUID();
-    dialog.querySelector("h3").textContent = `${row ? "Edit" : "New"} shared ${labelText}`;
+    dialog.querySelector(":scope > h3").textContent = `${row ? "Edit" : "New"} shared ${labelText}`;
     title.value = row?.title || "";
     clinic.replaceChildren(new Option("All clinics", ""), ...Object.entries(clinicLocations)
       .filter(([id, location]) => !location.archived || id === row?.clinic_id)
