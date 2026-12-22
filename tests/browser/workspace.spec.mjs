@@ -749,8 +749,13 @@ test('shared detail edits reach advisor contacts and resource links', async ({ p
 test('Managers can preview and save an IV catalog item for Advisor view and search', async ({ page }) => {
   await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
   await openWorkspace(page, 'light', 'vitamins-title');
+  await clinic(page, 'CHELSEA').click();
+  const chelsea = page.locator('input[name="call-state"][value="CHELSEA"]');
+  await expect(chelsea).toBeChecked();
   await page.getByRole('button', { name: 'Edit Immunity', exact: true }).click();
   const editor = page.getByRole('dialog', { name: 'Edit Immunity' });
+  await expect(editor).toHaveAccessibleDescription(/Paramus, NJ Vitamins & IV menu/);
+  await expect(editor.locator('#vitamin-editor-scope')).toBeInViewport();
   await editor.getByLabel('Name', { exact: true }).fill('Updated Immunity');
   await editor.getByLabel('Price (USD)').fill('205.50');
   await editor.getByLabel('Summary').fill('Updated catalog summary');
@@ -760,6 +765,7 @@ test('Managers can preview and save an IV catalog item for Advisor view and sear
   await expect(editor.locator('#vitamin-editor-preview')).toContainText('Example ingredient');
   await editor.getByRole('button', { name: 'Save item' }).click();
   await expect(editor).toBeHidden();
+  await expect(chelsea).toBeChecked();
   await page.getByLabel('Workspace view').selectOption('advisor');
   await expect(page.getByRole('button', { name: 'Edit Updated Immunity', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Search workspace' }).click();

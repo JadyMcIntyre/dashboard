@@ -492,6 +492,8 @@
 #vitamin-editor { width: min(620px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
 #vitamin-editor form, #vitamin-editor fieldset { display: grid; gap: var(--ds-3); }
 #vitamin-editor form, #vitamin-editor-preview { margin-top: var(--ds-3); }
+#vitamin-editor-scope { margin: var(--ds-2) 0 0; font-size: var(--ds-type-body); color: var(--ds-muted); }
+#vitamin-editor-scope strong { color: var(--ds-text); }
 #vitamin-editor textarea { padding-block: var(--ds-2); resize: vertical; }
 #vitamin-editor [role="status"]:empty { display: none; }
 
