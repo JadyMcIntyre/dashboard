@@ -265,18 +265,22 @@
   background: var(--ds-surface);
 }
 
-.insurance-board-controls {
+.insurance-board-card { grid-template-columns: minmax(0, 1fr) auto; }
+
+.insurance-board-card > input { min-width: 0; }
+.insurance-row-trigger { align-self: start; }
+
+.insurance-board-controls:not([hidden]) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--ds-2);
+  grid-column: 1 / -1;
+  gap: var(--ds-1);
 }
 
-#insurance-editor .insurance-board-controls :is(select, button) {
-  min-height: var(--ds-control);
-  font-size: var(--ds-type-small);
+.insurance-board-controls .ds-button {
+  justify-content: start;
+  white-space: normal;
+  text-align: start;
 }
-
-.insurance-board-controls .ds-button { padding-inline: var(--ds-2); }
 
 @media (max-width: 640px) {
   .insurance-board-lane h4 { min-height: 0; }

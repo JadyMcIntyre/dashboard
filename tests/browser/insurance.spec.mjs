@@ -43,7 +43,15 @@ test('managers can find, correct and save multiple insurance duplicates on a ful
   await expect(save).toBeInViewport({ ratio: 1 });
   await expect(dialog.getByText('Cancel')).toBeInViewport({ ratio: 1 });
   expect((await save.boundingBox()).y).toBe(before.y);
-  await lanes.nth(3).getByLabel('Move summit HEALTH', { exact: true }).selectOption('outOfNetwork');
+  const actions = lanes.nth(3).getByRole('button', { name: 'Actions for summit HEALTH', exact: true });
+  await actions.press('Enter');
+  await expect(lanes.nth(3).getByRole('button', { name: 'Move to In network' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(actions).toBeFocused();
+  await expect(dialog).toBeVisible();
+  await actions.press('Space');
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/insurance-actions.png' });
+  await lanes.nth(3).getByRole('button', { name: 'Move to Out of network · Schedule evaluation', exact: true }).press('Enter');
   await expect(jump('Summit Health, IVK consultation only · Row 10')).toHaveCount(0);
   await jump('Summit Health, Out of network · Schedule evaluation · Row 11').click();
   await expect(field(1, 10)).toBeFocused();
@@ -52,9 +60,9 @@ test('managers can find, correct and save multiple insurance duplicates on a ful
   await expect(dialog.locator('[aria-invalid=true]')).toHaveCount(2);
   await jump('Beacon Care, Do not schedule evaluation · Row 10').click();
   await field(4, 9).press('Tab');
-  await page.keyboard.press('Tab');
-  await expect(lanes.nth(4).getByLabel('Remove Beacon Care').last()).toBeFocused();
+  await expect(lanes.nth(4).getByRole('button', { name: 'Actions for Beacon Care' }).last()).toBeFocused();
   await page.keyboard.press('Enter');
+  await lanes.nth(4).getByRole('button', { name: 'Remove insurer' }).press('Enter');
   await expect(warning).toBeHidden();
   await expect(dialog.locator('[aria-invalid=true]')).toHaveCount(0);
   await save.click();

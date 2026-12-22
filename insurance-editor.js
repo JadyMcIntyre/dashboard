@@ -76,6 +76,7 @@ function createInsuranceEditor(client) {
     inputs.clear();
     const categories = labels.filter(([key]) => key !== "outOfNetworkWithBenefits" || original.state === "NY");
     let nextFocus = null;
+    let closeActions = null;
     board.replaceChildren(...categories.map(([key, label]) => {
       const laneInputs = [];
       inputs.set(key, laneInputs);
@@ -94,46 +95,79 @@ function createInsuranceEditor(client) {
         name.maxLength = 160;
         name.required = true;
         name.setAttribute("aria-label", insurer ? `Insurer name for ${insurer}` : "New insurer name");
-        const move = document.createElement("select");
-        move.className = "ds-input";
-        move.setAttribute("aria-label", insurer ? `Move ${insurer}` : "Move new insurer");
-        move.append(new Option("Move to…", "", true, true));
-        move.options[0].disabled = true;
-        for (const [destination, destinationLabel] of categories) {
-          if (destination !== key) move.append(new Option(destinationLabel, destination));
-        }
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "ds-button";
-        remove.textContent = "Remove";
-        remove.setAttribute("aria-label", insurer ? `Remove ${insurer}` : "Remove new insurer");
-        name.addEventListener("input", () => {
-          draft[key][index] = name.value;
-          const current = name.value.trim();
-          move.setAttribute("aria-label", current ? "Move " + current : "Move new insurer");
-          remove.setAttribute("aria-label", current ? "Remove " + current : "Remove new insurer");
-          name.setAttribute("aria-label", current ? "Insurer name for " + current : "New insurer name");
-          if (validating) showDuplicates();
-        });
-        move.addEventListener("change", () => {
-          const destination = move.value;
-          const [moved] = draft[key].splice(index, 1);
-          draft[destination].push(moved);
-          status.textContent = `${moved} moved to ${insuranceRuleLabels[destination]}.`;
-          renderBoard({ key: destination, index: draft[destination].length - 1, control: "move" });
-        });
-        remove.addEventListener("click", () => {
-          const [removed] = draft[key].splice(index, 1);
-          status.textContent = removed ? `${removed} removed from the draft.` : "Empty insurer removed.";
-          renderBoard({ key, index: Math.min(index, draft[key].length - 1), control: "remove" });
-        });
-        if (focusCard?.key === key && focusCard.index === index) {
-          nextFocus = { name, move, remove }[focusCard.control];
-        }
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "ds-button insurance-row-trigger";
+        trigger.textContent = "⋯";
+        trigger.setAttribute("aria-expanded", "false");
         const controls = document.createElement("div");
         controls.className = "insurance-board-controls";
-        controls.append(move, remove);
-        card.append(name, controls);
+        controls.hidden = true;
+        controls.id = `insurance-actions-${key}-${index}`;
+        trigger.setAttribute("aria-controls", controls.id);
+
+        function close(restoreFocus = false) {
+          controls.hidden = true;
+          trigger.setAttribute("aria-expanded", "false");
+          if (closeActions === close) closeActions = null;
+          if (restoreFocus) trigger.focus();
+        }
+
+        function labelActions() {
+          trigger.setAttribute("aria-label", name.value.trim()
+            ? `Actions for ${name.value.trim()}` : "Actions for new insurer");
+        }
+
+        function action(label, handler) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "ds-button";
+          button.textContent = label;
+          button.addEventListener("click", handler);
+          controls.append(button);
+        }
+
+        labelActions();
+        trigger.addEventListener("click", () => {
+          if (!controls.hidden) return close(true);
+          closeActions?.();
+          closeActions = close;
+          controls.hidden = false;
+          trigger.setAttribute("aria-expanded", "true");
+          controls.firstElementChild.focus();
+        });
+        card.addEventListener("keydown", event => {
+          if (event.key !== "Escape" || controls.hidden) return;
+          event.preventDefault();
+          close(true);
+        });
+        card.addEventListener("focusout", event => {
+          if (!card.contains(event.relatedTarget)) close();
+        });
+        name.addEventListener("input", () => {
+          draft[key][index] = name.value;
+          labelActions();
+          name.setAttribute("aria-label", name.value.trim() ? "Insurer name for " + name.value.trim() : "New insurer name");
+          if (validating) showDuplicates();
+        });
+        for (const [destination, destinationLabel] of categories) {
+          if (destination === key) continue;
+          action(`Move to ${destinationLabel}`, () => {
+            const [moved] = draft[key].splice(index, 1);
+            draft[destination].push(moved);
+            status.textContent = `${moved} moved to ${destinationLabel}.`;
+            renderBoard({ key: destination, index: draft[destination].length - 1, control: "trigger" });
+          });
+        }
+        action("Remove insurer", () => {
+          const [removed] = draft[key].splice(index, 1);
+          status.textContent = removed ? `${removed} removed from the draft.` : "Empty insurer removed.";
+          renderBoard({ key, index: Math.min(index, draft[key].length - 1), control: "trigger" });
+        });
+        if (focusCard?.key === key && focusCard.index === index) {
+          nextFocus = { name, trigger }[focusCard.control];
+        }
+        card.append(name, trigger, controls);
         list.append(card);
       }
       const add = document.createElement("button");
