@@ -1,6 +1,7 @@
 const treatmentPriceFields = ["standard_price", "promotional_price", "offer_price"];
 const treatmentPriceColumns = ["clinic_id", ...treatmentPriceFields].join(", ");
 let ivkPrices = null;
+const unavailableIvkPrices = new Map();
 
 function getIvkPricing(clinicId) {
   return ivkPrices === null ? legacyIvkPricing[clinicId] : ivkPrices.get(clinicId);
@@ -16,10 +17,10 @@ async function fetchIvkPricing(client) {
   try {
     const { data, error } = await client.from("clinic_treatment_prices")
       .select(treatmentPriceColumns).eq("treatment", "ivk");
-    if (error) return ["42P01", "PGRST205"].includes(error.code) ? null : new Map();
+    if (error) return ["42P01", "PGRST205"].includes(error.code) ? null : unavailableIvkPrices;
     return new Map(data.map(row => [row.clinic_id, row]));
   } catch {
-    return new Map();
+    return unavailableIvkPrices;
   }
 }
 
@@ -38,7 +39,9 @@ function createTreatmentPricingEditor(client) {
 
   function render() {
     table.hidden = !canEdit || !ivkPrices?.has(managedClinicId());
-    status.textContent = canEdit && table.hidden ? "Pricing records are unavailable. Reload to try again." : "";
+    status.textContent = !canEdit || !table.hidden ? "" : ivkPrices === unavailableIvkPrices
+      ? "Could not load treatment pricing. Reload to try again."
+      : "There is no editable pricing record for this clinic.";
     body.innerHTML = table.hidden ? "" : [managedClinicId()].map(id => {
       const record = ivkPrices.get(id);
       const name = escapeHtml(clinicLocations[id].name);

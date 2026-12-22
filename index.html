@@ -151,6 +151,7 @@
 </div>
 <div class="insurance-find"><label for="insurance-search">Find an insurer</label><div class="ds-search"><svg class="ds-icon" aria-hidden="true" focusable="false"><use href="./assets/renue-icons.svg#search"></use></svg><input class="ds-input" id="insurance-search" placeholder="Search this clinic’s insurance lists…" type="search"/></div><p id="insurance-search-status" role="status"></p></div><div class="template-toolbar" id="insurance-management-actions" hidden>
   <button class="ds-button" id="insurance-edit" type="button">Edit insurance rules</button>
+  <p class="view-description" id="insurance-edit-availability" role="status" hidden></p>
 </div>
 <div class="insurance-table-container" id="insurance-table-container"></div>
 <dialog class="ds-dialog" id="insurance-editor" aria-labelledby="insurance-editor-title">
@@ -166,6 +167,10 @@
       <fieldset class="insurance-board" aria-label="Scheduling categories"></fieldset>
     </div>
     <p role="status"></p>
+    <details id="insurance-conflict-draft" hidden>
+      <summary>View draft for copying</summary>
+      <label class="ds-field">Draft insurance rules<textarea class="ds-input" rows="4" readonly></textarea></label>
+    </details>
     <div class="template-toolbar">
       <button class="ds-button" data-variant="primary" type="submit">Save insurance rules</button>
       <button class="ds-button" type="button" data-cancel-insurance>Cancel</button>
@@ -686,4 +691,4 @@
 </div>
 </form>
 </div>
-</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=guidance"></script><script src="./clinic-hours.js?v=clinic-lifecycle"></script><script src="./app.js?v=guidance"></script><script src="./vitamins.js?v=menu-editor"></script><script src="./treatment-pricing.js?v=clinic-lifecycle"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=manager-settings"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=clinic-lifecycle"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=board"></script><script src="./shared-messages.js?v=advisor-preview"></script><script src="./treatment-guide-editor.js?v=manager-settings"></script><script src="./shared-details.js?v=manager-settings"></script><script src="./vitamin-editor.js"></script><script src="./guidance-editor.js?v=manager-settings"></script><script src="./staff-access.js?v=manager-settings"></script></body></html>
+</div><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="./vitamins-data.js?v=1"></script><script src="./care-content.js?v=hipaa-form"></script><script src="./contact-directory.js?v=guidance"></script><script src="./clinic-hours.js?v=editor-recovery"></script><script src="./app.js?v=guidance"></script><script src="./vitamins.js?v=menu-editor"></script><script src="./treatment-pricing.js?v=editor-recovery"></script><script src="./care-tools.js?v=treatment-pricing"></script><script src="./workspace.js?v=manager-settings"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js"></script><script src="./personal-templates.js?v=clinic-lifecycle"></script><script src="./staff-directory.js?v=1"></script><script src="./advisor-invitations.js?v=staff-directory"></script><script src="./advisor-hours.js?v=bulk-hours"></script><script src="./supabase-config.js"></script><script src="./resource-editor.js"></script><script src="./insurance-editor.js?v=draft-recovery"></script><script src="./shared-messages.js?v=advisor-preview"></script><script src="./treatment-guide-editor.js?v=manager-settings"></script><script src="./shared-details.js?v=manager-settings"></script><script src="./vitamin-editor.js"></script><script src="./guidance-editor.js?v=manager-settings"></script><script src="./staff-access.js?v=manager-settings"></script></body></html>

@@ -71,6 +71,7 @@
         if (table === 'dashboard_resources' && !window.fixtureDashboardResources) {
           response.error = { code: 'PGRST205' };
         }
+        if (window.fixtureFailedReads?.includes(table)) response.error = { code: "fixture" };
         let changes;
         let insert;
         const filters = new Map();
@@ -93,6 +94,7 @@
             return { error: null };
           },
           async maybeSingle() {
+            if (changes && window.fixtureConflict === table) return { data: null, error: null };
             if ((changes || insert) && window.fixtureFailedWrite === table) return { data: null, error: { code: "fixture" } };
             if (['dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides', 'dashboard_financing', 'dashboard_travel', 'dashboard_vitamin_menu'].includes(table) && insert) {
               const row = { revision: 0, ...insert };

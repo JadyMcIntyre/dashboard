@@ -1,5 +1,8 @@
 function createInsuranceEditor(client) {
   const actions = document.querySelector("#insurance-management-actions");
+  const availability = document.querySelector("#insurance-edit-availability");
+  const conflictDraft = document.querySelector("#insurance-conflict-draft");
+  const draftText = conflictDraft.querySelector("textarea");
   const edit = document.querySelector("#insurance-edit");
   const dialog = document.querySelector("#insurance-editor");
   const form = dialog.querySelector("form");
@@ -11,6 +14,7 @@ function createInsuranceEditor(client) {
   const stateNames = { NY: "New York (New Hyde Park and Chelsea)", NJ: "New Jersey (Paramus)", FL: "Florida (Crestview)" };
   const fields = "state,rules,revision";
   let catalog = new Map();
+  let loadFailed = false;
   let role = null;
   let original = null;
   let draft = null;
@@ -59,7 +63,13 @@ function createInsuranceEditor(client) {
   }
 
   function refresh() {
-    actions.hidden = !catalog.has(selectedState) || !["manager", "owner"].includes(role);
+    const canEdit = ["manager", "owner"].includes(role);
+    actions.hidden = !canEdit;
+    edit.hidden = !catalog.has(selectedState);
+    availability.hidden = !edit.hidden;
+    availability.textContent = !edit.hidden ? "" : loadFailed
+      ? "Could not load editable insurance rules. The published rules are shown. Reload to try again."
+      : "There is no editable insurance rule record for this region.";
   }
 
   function renderBoard(focusCard) {
@@ -141,22 +151,43 @@ function createInsuranceEditor(client) {
     }));
     if (validating) showDuplicates();
     nextFocus?.focus();
+    if (conflictDraft.open) updateDraftText();
   }
 
   document.addEventListener("workspace-clinic-change", refresh);
   document.addEventListener("workspace-view-change", refresh);
 
   edit.addEventListener("click", () => {
-    if (actions.hidden || save.disabled) return;
+    if (actions.hidden || edit.hidden || save.disabled) return;
     original = catalog.get(selectedState);
     draft = structuredClone(original.rules);
     validating = false;
     duplicates.hidden = true;
+    conflictDraft.hidden = true;
+    conflictDraft.open = false;
+    draftText.value = "";
     renderBoard();
     document.querySelector("#insurance-editor-scope").textContent = `Applies to ${stateNames[original.state]}.`;
     status.textContent = "";
     dialog.showModal();
     form.querySelector(".insurance-scroll").scrollTop = 0;
+  });
+
+  function updateDraftText() {
+    draftText.value = [stateNames[original.state], ...labels.filter(([key]) => inputs.has(key))
+      .map(([key, label]) => [label, ...draft[key]].join("\n"))].join("\n\n");
+  }
+
+  conflictDraft.addEventListener("toggle", () => {
+    if (conflictDraft.open && !conflictDraft.hidden) updateDraftText();
+  });
+  board.addEventListener("input", () => {
+    if (conflictDraft.open) updateDraftText();
+  });
+  dialog.addEventListener("close", () => {
+    conflictDraft.hidden = true;
+    conflictDraft.open = false;
+    draftText.value = "";
   });
 
   cancel.addEventListener("click", () => dialog.close());
@@ -196,7 +227,13 @@ function createInsuranceEditor(client) {
         .eq("state", state).eq("revision", original.revision).select(fields).maybeSingle();
       if (catalog !== currentCatalog) return;
       if (error || !data) {
-        status.textContent = error ? "Could not save the insurance rules. Try again." : "These rules changed. Reload the dashboard and try again.";
+        if (error) {
+          status.textContent = "Could not save the insurance rules. Try again.";
+        } else {
+          status.textContent = "These rules changed. Copy your draft before reloading, then review the latest rules before applying your edits.";
+          conflictDraft.hidden = false;
+          conflictDraft.querySelector("summary").focus();
+        }
         return;
       }
       catalog.set(state, data);
@@ -217,12 +254,13 @@ function createInsuranceEditor(client) {
     async fetchCatalog() {
       try {
         const { data, error } = await client.from("dashboard_insurance_rules").select(fields);
-        return error ? [] : data || [];
+        return error ? null : data || [];
       } catch {
-        return [];
+        return null;
       }
     },
     setCatalog(rows) {
+      loadFailed = rows === null;
       catalog = new Map((rows || []).map(row => [row.state, row]));
       Object.assign(insuranceCatalogByState, defaultInsuranceCatalogByState);
       for (const [state, row] of catalog) insuranceCatalogByState[state] = row.rules;

@@ -63,3 +63,45 @@ test('managers can find, correct and save multiple insurance duplicates on a ful
   await expect(field(1, 10)).toHaveValue('Summit Advantage');
   await expect(lanes.nth(4).locator('input')).toHaveCount(9);
 });
+
+test('insurance conflict keeps a keyboard-accessible copy of the unsaved rules', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.fixtureStaffRole = 'manager';
+    window.fixtureConflict = 'dashboard_insurance_rules';
+    window.fixtureInsuranceRules = [{
+      state: 'NY', revision: 0, rules: {
+        inNetwork: ['Example Health'], outOfNetwork: [],
+        outOfNetworkWithBenefits: [], consultOnly: [], doNotSchedule: []
+      }
+    }];
+  });
+  await openWorkspace(page, 'light', 'insurance-title');
+  await page.locator('input[name="call-state"][value="NY"] + span').click();
+  await page.getByRole('button', { name: 'Edit insurance rules' }).click();
+  const editor = page.getByRole('dialog');
+  const field = editor.locator('.insurance-board input').first();
+  await field.fill('Example Health Plus');
+  await editor.getByRole('button', { name: 'Save insurance rules' }).click();
+  await expect(editor.getByRole('status')).toContainText('Copy your draft before reloading');
+  await expect(editor.getByText('View draft for copying')).toBeFocused();
+  await page.keyboard.press('Enter');
+  const snapshot = editor.getByRole('textbox', { name: 'Draft insurance rules' });
+  await expect(snapshot).toHaveValue(/In network\nExample Health Plus/);
+  await expect(field).toHaveValue('Example Health Plus');
+  if (process.env.RENUE_UX_SCREENSHOTS) await editor.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/insurance-conflict.png' });
+});
+
+test('manager read failures identify published fallbacks and unavailable editors', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.fixtureStaffRole = 'manager';
+    window.fixtureFailedReads = ['dashboard_insurance_rules', 'clinic_opening_hours', 'clinic_treatment_prices'];
+  });
+  await openWorkspace(page, 'light', 'insurance-title');
+  await expect(page.locator('#insurance-edit-availability')).toContainText('The published rules are shown');
+  await expect(page.getByRole('button', { name: 'Edit insurance rules' })).toBeHidden();
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/insurance-read-failure.png' });
+  await page.getByRole('link', { name: 'Manage clinic data' }).click();
+  await expect(page.locator('#manage-clinic-hours-status')).toContainText('Staff may see published hours');
+  await expect(page.locator('#treatment-pricing-status')).toContainText('Could not load treatment pricing');
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.locator('[data-workspace-view="manage-clinic-data-title"]').screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/clinic-hours-and-pricing-read-failure.png' });
+});

@@ -34,7 +34,7 @@ async function fetchClinicSchedules(client) {
   } catch {
     // Keep the published schedule available if the Data API is unreachable.
   }
-  return new Map();
+  return null;
 }
 
 function createClinicHoursEditor(client) {
@@ -47,6 +47,7 @@ function createClinicHoursEditor(client) {
   const save = form.querySelector("[type=submit]");
   const cancel = form.querySelector("[data-cancel-clinic-hours]");
   let canEdit = false;
+  let loadFailed = false;
   let revision = 0;
   let editing;
 
@@ -56,7 +57,9 @@ function createClinicHoursEditor(client) {
       return `<button class="ds-button" type="button" data-edit-clinic-hours="${id}"
         aria-label="Edit opening hours for ${name}">Edit opening hours</button>`;
     }).join("") : "";
-    status.textContent = canEdit && !list.children.length ? "Opening hours are unavailable for editing." : "";
+    status.textContent = !canEdit || list.children.length ? "" : loadFailed
+      ? "Could not load editable opening hours. Staff may see published hours. Reload to try again."
+      : "There is no editable opening hours record for this clinic.";
   }
 
   function setSaving(saving) {
@@ -150,9 +153,12 @@ function createClinicHoursEditor(client) {
     }
   });
 
-  return (role, schedules = clinicSchedules) => {
+  return (role, schedules) => {
     ++revision;
-    clinicSchedules = schedules;
+    if (schedules !== undefined) {
+      loadFailed = schedules === null;
+      clinicSchedules = schedules ?? new Map();
+    }
     canEdit = role === "manager" || role === "owner";
     editing = null;
     dialog.close();
