@@ -489,6 +489,10 @@ function attachTemplateMentions(form) {
         if (index === activeSuggestion) input.setAttribute("aria-activedescendant", row.id);
       });
       const active = options.children[activeSuggestion];
+      if (active && menu.closest(".shared-template-content")) {
+        active.scrollIntoView({ block: "nearest" });
+        return;
+      }
       if (active && active.offsetTop + active.offsetHeight > options.scrollTop + options.clientHeight) {
         options.scrollTop = active.offsetTop + active.offsetHeight - options.clientHeight;
       } else if (active && active.offsetTop < options.scrollTop) {

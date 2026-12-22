@@ -5,6 +5,7 @@ function installEditorModeSwitch(dialog, draft, preview) {
   heading.before(header);
   header.append(heading);
   const controls = document.createElement("div");
+  controls.className = "ds-segmented editor-mode-switch";
   controls.setAttribute("role", "group");
   controls.setAttribute("aria-label", "Editor view");
   header.append(controls);
@@ -18,9 +19,17 @@ function installEditorModeSwitch(dialog, draft, preview) {
     controls.append(button);
     return button;
   });
-  function showPreview(active) {
+  const content = draft.parentElement;
+  const scrollPositions = [0, 0];
+  let mode = 0;
+
+  function showPreview(active, reset = false) {
+    if (reset) scrollPositions.fill(0);
+    else scrollPositions[mode] = content.scrollTop;
+    mode = Number(active);
     draft.hidden = active;
     preview.hidden = !active;
+    content.scrollTop = scrollPositions[mode];
     buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(Boolean(index) === active)));
   }
   buttons.forEach((button, index) => { button.onclick = () => showPreview(Boolean(index)); });
@@ -43,7 +52,10 @@ function createSharedTemplateEditor(client, kind) {
   const draftPane = document.createElement("div");
   draftPane.className = "shared-template-draft";
   const draftFields = [...form.children].slice(0, [...form.children].indexOf(previewPane));
-  form.prepend(draftPane);
+  const content = document.createElement("div");
+  content.className = "shared-template-content";
+  form.prepend(content);
+  content.append(draftPane, previewPane);
   draftPane.append(...draftFields);
   const showPreview = installEditorModeSwitch(dialog, draftPane, previewPane);
   body.setAttribute("aria-label", body.closest("label").textContent.trim());
@@ -139,9 +151,10 @@ function createSharedTemplateEditor(client, kind) {
     body.value = row?.body || "";
     status.textContent = "";
     renderPreview();
-    showPreview(false);
+    showPreview(false, true);
     body.dispatchEvent(new Event("template-body-changed"));
     dialog.showModal();
+    content.scrollTop = 0;
   }
 
   create.addEventListener("click", () => openEditor());

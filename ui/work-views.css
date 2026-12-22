@@ -208,8 +208,8 @@
 }
 
 :is(#resource-editor, #insurance-editor) .template-toolbar {
-  padding-top: var(--ds-4);
-  border-top: 1px solid var(--ds-border);
+  padding-block-start: var(--ds-3);
+  border-block-start: 1px solid var(--ds-border);
 }
 
 #resource-management-actions:not([hidden]) {
@@ -318,12 +318,35 @@
 }
 
 :is(#shared-message-editor, #shared-voicemail-editor) {
+  --shared-editor-top: clamp(16px, 10dvh, 88px);
   width: min(620px, calc(100% - 32px));
-  max-height: calc(100dvh - 32px);
-  overflow-y: auto;
+  inset-block: var(--shared-editor-top) auto;
+  margin-block: 0;
+  max-height: calc(100dvh - var(--shared-editor-top) - 16px);
+  overflow: hidden;
+}
+:is(#shared-message-editor, #shared-voicemail-editor)[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--ds-3);
+}
+:is(#shared-message-editor, #shared-voicemail-editor) form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: var(--ds-3);
+}
+:is(#shared-message-editor, #shared-voicemail-editor) form > :not(.shared-template-content) {
+  flex: none;
+}
+.shared-template-content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--ds-1);
+  margin-inline: calc(-1 * var(--ds-1));
 }
 
-:is(#shared-message-editor, #shared-voicemail-editor) form { display: grid; gap: var(--ds-4); }
 :is(#shared-message-editor, #shared-voicemail-editor) select { min-height: 42px; }
 :is(#shared-message-editor, #shared-voicemail-editor) [role="status"]:empty { display: none; }
 
@@ -504,7 +527,7 @@
   .shared-details-list dt { grid-column: 1 / -1; }
 }
 
-#vitamin-editor { width: min(620px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
+#vitamin-editor { width: min(1100px, calc(100% - 40px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
 #vitamin-editor form, #vitamin-editor fieldset { display: grid; gap: var(--ds-3); }
 #vitamin-editor form, #vitamin-editor-preview { margin-top: var(--ds-3); }
 #vitamin-editor-scope { margin: var(--ds-2) 0 0; font-size: var(--ds-type-body); color: var(--ds-muted); }
@@ -624,26 +647,45 @@
   font-weight: 600;
 }
 
-.financing-editor-settings {
+/* Keep the heading and its mode control aligned across both template editors. */
+.editor-mode-heading {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ds-2);
-  padding-block: var(--ds-2);
+  gap: var(--ds-3);
 }
-
-.editor-mode-heading,
-.editor-mode-heading [role="group"] {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-2);
+.editor-mode-heading h3 {
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
-
-.editor-mode-heading { justify-content: space-between; }
-.editor-mode-heading [aria-pressed="true"] { background: var(--ds-selected); }
+.editor-mode-switch {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 2px;
+}
+.editor-mode-switch .ds-icon-button {
+  --control-bg: transparent;
+  --control-line: transparent;
+  border-radius: var(--ds-radius-sm);
+}
+.editor-mode-switch .ds-icon-button[aria-pressed="true"] {
+  --control-bg: var(--ds-accent-soft);
+  --control-hover: var(--ds-accent-soft);
+  --control-pressed: var(--ds-pressed);
+  --control-fg: var(--ds-accent);
+  --control-line: var(--ds-accent-line);
+}
+.editor-mode-switch .ds-icon-button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline-offset: 0;
+}
 .shared-template-draft { display: grid; gap: var(--ds-3); }
-.shared-template-draft .ds-field:has([name="body"]) { position: relative; }
+/* Shared editors scroll their content; keep suggestions inside that scroll flow. */
+.shared-template-draft .message-mention-menu { position: static; }
+.shared-template-draft .message-mention-menu [role="listbox"] { max-block-size: 12rem; }
 .insurance-board-controls select { min-width: 0; width: 100%; }
 .insurance-board-controls .insurance-remove { color: #a12822; }
 :root[data-theme="dark"] .insurance-board-controls .insurance-remove { color: #ffa39c; }
@@ -670,8 +712,7 @@
 #clinic-management-picker { padding-block: .45rem; line-height: 1.45; }
 #clinic-management-picker, .clinic-management-section [tabindex] { scroll-margin-block-start: 9rem; }
 
-#vitamin-editor { width: min(980px, calc(100% - 32px)); }
-.vitamin-editor-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-5); }
+.vitamin-editor-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(var(--ds-5), 3vw, 40px); }
 #vitamin-editor fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
 #vitamin-editor [data-vitamin-list] { margin: 0; padding: 0; list-style: none; }
 #vitamin-editor [data-vitamin-list] li { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-2); overflow-wrap: anywhere; }
@@ -716,19 +757,6 @@
 .insurance-board-controls:popover-open { gap: var(--ds-2); padding: var(--ds-3); border: 0; }
 .insurance-board-controls .insurance-remove { border-color: transparent; }
 
-.editor-mode-heading [role="group"] {
-  gap: 0;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius);
-  background: var(--ds-raised);
-  padding: 2px;
-}
-.editor-mode-heading [role="group"] button { border: 0; }
-.editor-mode-heading [aria-pressed="true"] {
-  color: var(--ds-accent);
-  background: var(--ds-accent-soft);
-}
-
 .clinic-management-field { min-inline-size: 0; }
 .clinic-management-field > label {
   display: block;
@@ -757,12 +785,45 @@
 }
 [data-guidance-editor="dashboard_travel"] { width: min(680px, calc(100% - 32px)); }
 
-#vitamin-editor { width: min(1100px, calc(100% - 40px)); }
 #vitamin-editor[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
 #vitamin-editor form { min-height: 0; grid-template-rows: minmax(0, 1fr) auto auto; }
-.vitamin-editor-layout { overflow-y: auto; gap: clamp(20px, 3vw, 40px); padding: var(--ds-1); }
+.vitamin-editor-layout { overflow-y: auto; padding: var(--ds-1); scroll-padding-block: var(--ds-2); }
 .vitamin-entry-group { display: grid; gap: var(--ds-2); padding-block: var(--ds-2); border-top: 1px solid var(--ds-border); }
-#vitamin-editor .template-toolbar { border-top: 1px solid var(--ds-border); padding-top: var(--ds-3); }
+/* Editor action bars share the same rhythm without changing the form layout. */
+:is(#vitamin-editor, #shared-message-editor, #shared-voicemail-editor,
+    #transport-entry-editor, #financing-entry-editor, [data-guidance-editor]) form > .template-toolbar {
+  border-block-start: 1px solid var(--ds-border);
+  padding-block-start: var(--ds-3);
+  gap: var(--ds-2);
+}
+
+/* Preview cards already provide a visible boundary above the actions. */
+:is(#shared-message-editor, #shared-voicemail-editor) form:has([aria-label="Advisor preview"]:not([hidden])) > .template-toolbar {
+  border-block-start-color: transparent;
+  padding-block-start: var(--ds-1);
+}
+
+:is(#transport-entry-editor, #financing-entry-editor, [data-guidance-editor]) {
+  overscroll-behavior: contain;
+}
+
+.insurance-row-trigger[aria-expanded="true"] {
+  --control-bg: var(--ds-selected);
+  --control-hover: var(--ds-selected);
+  --control-line: var(--ds-control-border);
+}
+.insurance-row-trigger[aria-expanded="true"]:not(:hover) {
+  border-color: var(--control-line);
+}
+.insurance-row-trigger .ds-icon { margin-inline: auto; }
+.guide-editable-text:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 3px;
+  border-radius: var(--ds-radius-sm);
+}
 
 .resource-card-heading { display: flex; align-items: start; justify-content: space-between; gap: var(--ds-2); }
 [data-mode="manager"] #resources-list .resource-card { grid-template-rows: auto auto 1fr; }
+[data-mode="manager"] .resource-card-heading { align-items: center; }
+.resource-card-heading .ds-icon-button { flex: none; margin-inline-start: auto; }
+.resource-card-heading .resource-tags { min-inline-size: 0; }
