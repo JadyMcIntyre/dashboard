@@ -464,7 +464,9 @@
 <section class="panel workspace-panel ds-work-view" data-workspace-view="manage-clinic-data-title" aria-labelledby="manage-clinic-data-title" hidden>
   <h2 class="visually-hidden" id="manage-clinic-data-title">Manage clinic data</h2>
   <div class="clinic-management-header">
-    <label class="ds-field">Clinic to manage<select class="ds-input" id="clinic-management-picker"></select></label>
+    <label class="ds-field">Clinic to manage<select class="ds-input" id="clinic-management-picker" aria-describedby="clinic-management-scope"></select></label>
+    <p class="view-description" id="clinic-management-scope">This selects the clinic you edit. Your working clinic above stays selected.</p>
+    <p id="clinic-management-selected" class="clinic-management-selected"></p>
     <div class="template-toolbar" id="clinic-lifecycle-actions" hidden>
       <button class="ds-button" data-variant="primary" type="button" id="clinic-create">Add clinic</button>
       <button class="ds-button" type="button" id="clinic-archive">Archive clinic</button>

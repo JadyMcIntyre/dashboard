@@ -111,6 +111,7 @@ function refreshClinicManagementPicker() {
   clinicManagementPicker.replaceChildren(...Object.entries(clinicLocations)
     .map(([key, clinic]) => new Option(clinic.name + (clinic.archived ? " (archived)" : ""), key)));
   clinicManagementPicker.value = id;
+  document.querySelector("#clinic-management-selected").textContent = clinicManagementPicker.selectedOptions[0].textContent;
   const state = clinicLocations[id].state;
   const clinics = activeClinicEntries().map(([, clinic]) => clinic).filter(clinic => clinic.state === state);
   clinicManagementInsurance.hidden = Boolean(clinicLocations[id].archived);

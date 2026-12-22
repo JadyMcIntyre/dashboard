@@ -11,8 +11,12 @@ test('a manager can update the selected clinic and see the same contact across t
   const manage = page.getByRole('link', { name: 'Manage clinic data' });
   const edit = page.getByRole('button', { name: 'Edit Chelsea contact' });
   await expect(edit).toBeHidden();
+  await clinic(page, 'NY').click();
   await manage.click();
   await page.getByLabel('Clinic to manage').selectOption('CHELSEA');
+  await expect(page.locator('input[name=call-state][value=NY]')).toBeChecked();
+  await expect(page.locator('#clinic-management-selected')).toHaveText('Chelsea');
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/clinic-picker.png' });
   await expect(page.getByRole('button', { name: /^Edit .* contact$/ })).toHaveCount(1);
   await expect(page.locator('#clinic-management-insurance-scope')).toContainText('New Hyde Park and Chelsea');
   await edit.click();

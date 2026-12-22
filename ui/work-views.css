@@ -426,8 +426,15 @@
 }
 
 .clinic-management-header {
-  max-width: 320px;
+  max-inline-size: 38rem;
   margin-bottom: var(--ds-4);
+}
+
+#clinic-management-picker { inline-size: 100%; min-inline-size: 0; }
+
+.clinic-management-selected {
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .clinic-management-grid {
