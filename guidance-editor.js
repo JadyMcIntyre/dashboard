@@ -7,8 +7,10 @@ function createGuidanceEditor(client, table, cards) {
     <p class="view-description" data-guidance-settings hidden><a class="ds-button" target="_blank" rel="noopener"></a></p>
     <fieldset></fieldset>
     <p role="status"></p>
-    <button class="ds-button" type="button">Cancel</button>
-    <button class="ds-button" data-variant="primary" type="submit">Save guidance</button>
+    <div class="template-toolbar">
+      <button class="ds-button" data-variant="primary" type="submit">Save guidance</button>
+      <button class="ds-button" type="button">Cancel</button>
+    </div>
   </form>`;
   document.body.append(dialog);
   const form = dialog.querySelector("form");

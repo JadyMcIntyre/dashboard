@@ -126,6 +126,7 @@ test('managers can link an existing schedule and add an advisor account to the r
   await taylor.getByRole('button', { name: 'Link account for Taylor' }).click();
   const link = page.getByRole('dialog', { name: 'Link account for Taylor' });
   await link.getByLabel('Advisor email').fill('taylor@example.test');
+  if (process.env.RENUE_UX_SCREENSHOTS) await link.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/link-advisor-actions.png' });
   await link.getByRole('button', { name: 'Link account' }).click();
   await expect(link).toBeHidden();
   await expect(taylor).toContainText('9:15 AM – 5:30 PM');
@@ -138,6 +139,7 @@ test('managers can link an existing schedule and add an advisor account to the r
   await add.getByRole('button', { name: 'Add advisor', exact: true }).click();
   await expect(add.getByRole('status')).toContainText('No existing advisor account');
   await add.getByLabel('Advisor email').fill('jordan@example.test');
+  if (process.env.RENUE_UX_SCREENSHOTS) await add.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/add-advisor-actions.png' });
   await add.getByRole('button', { name: 'Add advisor', exact: true }).click();
   const hours = page.getByRole('dialog', { name: 'Edit Jordan’s hours' });
   await expect(hours).toBeVisible();
@@ -738,12 +740,19 @@ test('shared detail edits reach advisor contacts and resource links', async ({ p
   await page.getByRole('button', { name: 'Edit Company website' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Company website').fill('https://updated.example.test');
-  await dialog.getByRole('button', { name: 'Save' }).click();
+  if (process.env.RENUE_UX_SCREENSHOTS) await dialog.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/shared-link-actions.png' });
+  await dialog.getByRole('button', { name: 'Save link' }).click();
   await expect(dialog).toBeHidden();
   await page.getByRole('button', { name: 'Edit Intake support' }).click();
   await dialog.getByLabel('Email address').fill('updated-intake@example.test');
-  await dialog.getByRole('button', { name: 'Save' }).click();
+  if (process.env.RENUE_UX_SCREENSHOTS) await dialog.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/shared-email-actions.png' });
+  await dialog.getByRole('button', { name: 'Save email' }).click();
   await expect(dialog).toBeHidden();
+
+  await page.getByRole('button', { name: 'Edit Access-A-Ride phone' }).click();
+  await expect(dialog.getByRole('button', { name: 'Save number' })).toBeVisible();
+  if (process.env.RENUE_UX_SCREENSHOTS) await dialog.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/shared-phone-actions.png' });
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
 
   await page.getByLabel('Workspace view').selectOption('advisor');
   await page.getByRole('link', { name: 'Hours & contacts' }).click();
@@ -790,6 +799,8 @@ test('manager edits financing guidance twice as plain text', async ({ page }) =>
   for (const value of ['First draft', '<b>Updated</b>']) {
     await edit.click();
     await dialog.getByLabel('What it is').fill(value);
+    await expect(dialog.locator('.template-toolbar button').first()).toHaveText('Save guidance');
+    if (process.env.RENUE_UX_SCREENSHOTS) await dialog.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/financing-actions.png' });
     await dialog.getByText('Save guidance').click();
     await expect(page.getByText(value, { exact: false }).first()).toBeVisible();
   }
@@ -806,6 +817,8 @@ test('manager edits travel guidance twice as plain text', async ({ page }) => {
   for (const value of ['First draft', '<b>Updated</b>']) {
     await edit.click();
     await dialog.getByLabel('Coverage').fill(value);
+    await expect(dialog.locator('.template-toolbar button').first()).toHaveText('Save guidance');
+    if (process.env.RENUE_UX_SCREENSHOTS) await dialog.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/travel-actions.png' });
     await dialog.getByText('Save guidance').click();
     await expect(page.getByText(value, { exact: false }).first()).toBeVisible();
   }

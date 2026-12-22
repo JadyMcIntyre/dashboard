@@ -42,6 +42,9 @@ function createSharedDetailsEditor(client) {
       label.disabled = !emailRow;
       label.required = Boolean(emailRow);
       label.value = emailRow?.label || "";
+      save.textContent = emailRow ? "Save email" : {
+        tel: "Save number", url: "Save link"
+      }[type];
       input.type = type;
       input.maxLength = type === "url" ? 2048 : type === "tel" ? 40 : 254;
       input.value = value;
