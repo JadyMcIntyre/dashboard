@@ -803,6 +803,8 @@ test('manager edits financing guidance twice as plain text', async ({ page }) =>
   const dialog = page.getByRole('dialog');
   for (const value of ['First draft', '<b>Updated</b>']) {
     await edit.click();
+    await expect(dialog.getByRole('group', { name: 'Guidance shown to advisors' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Application link' })).toBeVisible();
     await dialog.getByLabel('What it is').fill(value);
     await expect(dialog.locator('.template-toolbar button').first()).toHaveText('Save guidance');
     if (process.env.RENUE_UX_SCREENSHOTS) await dialog.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/financing-actions.png' });
@@ -928,7 +930,13 @@ for (const [view, editorName, fieldName, linkLabel, settingName] of [
     const draft = editor.getByLabel(fieldName);
     await expect(draft).toBeFocused();
     await draft.fill('Unsaved fixture draft');
-    await page.keyboard.press('Shift+Tab');
+    if (view === 'financing') {
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+    } else {
+      await page.keyboard.press('Shift+Tab');
+    }
     const link = editor.getByRole('link', { name: `${linkLabel} (opens in a new tab)`, exact: true });
     await expect(link).toBeFocused();
     await editor.screenshot({ path: testInfo.outputPath('editor.png') });

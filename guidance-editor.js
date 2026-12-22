@@ -1,10 +1,11 @@
 function createGuidanceEditor(client, table, cards) {
   const dialog = document.createElement("dialog");
   dialog.className = "ds-dialog";
+  dialog.dataset.guidanceEditor = table;
   dialog.setAttribute("aria-labelledby", table);
   dialog.innerHTML = `<form>
     <h3 id="${table}"></h3>
-    <p class="view-description" data-guidance-settings hidden><a class="ds-button" target="_blank" rel="noopener"></a></p>
+    <div class="view-description" data-guidance-settings hidden><a class="ds-button" target="_blank" rel="noopener"></a></div>
     <fieldset></fieldset>
     <p role="status"></p>
     <div class="template-toolbar">
@@ -16,6 +17,17 @@ function createGuidanceEditor(client, table, cards) {
   const form = dialog.querySelector("form");
   const settings = form.querySelector("[data-guidance-settings]");
   const fields = form.querySelector("fieldset");
+  const financing = table === "dashboard_financing";
+  if (financing) {
+    const link = settings.querySelector("a");
+    const section = document.createElement("section");
+    section.className = "financing-editor-settings";
+    const heading = document.createElement("h4");
+    heading.textContent = "Application link";
+    settings.replaceChildren(section);
+    section.append(heading, link);
+    fields.after(settings);
+  }
   const status = form.querySelector("[role=status]");
   const cancel = form.querySelector('[type="button"]');
   const save = form.querySelector('[type="submit"]');
@@ -64,6 +76,11 @@ function createGuidanceEditor(client, table, cards) {
         label.append(input);
         return label;
       }));
+      if (financing) {
+        const legend = document.createElement("legend");
+        legend.textContent = "Guidance shown to advisors";
+        fields.prepend(legend);
+      }
       dialog.showModal();
     };
   }
