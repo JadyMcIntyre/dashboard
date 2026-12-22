@@ -313,6 +313,8 @@
 :is(#shared-message-editor, #shared-voicemail-editor) select { min-height: 42px; }
 :is(#shared-message-editor, #shared-voicemail-editor) [role="status"]:empty { display: none; }
 
+[aria-label="Advisor preview"] .script-workspace { grid-template-columns: minmax(0, 1fr); }
+
 .shared-message-preview {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
