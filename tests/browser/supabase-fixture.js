@@ -10,6 +10,7 @@
     dashboard_treatment_guides: [],
     dashboard_financing: [],
     dashboard_travel: [],
+    dashboard_transport_entries: window.fixtureTransportEntries || [],
     dashboard_vitamin_menu: [],
     dashboard_resources: window.fixtureDashboardResources || [],
     dashboard_insurance_rules: window.fixtureInsuranceRules || [],
@@ -101,13 +102,18 @@
               data[table].push(row);
               return { data: { ...row }, error: null };
             }
+            if (table === 'dashboard_transport_entries' && insert) {
+              const row = { id: crypto.randomUUID(), revision: 0, ...insert };
+              data[table].push(row);
+              return { data: { ...row }, error: null };
+            }
             if (table === 'dashboard_resources' && insert) {
               const id = Math.max(0, ...data[table].map(row => row.id)) + 1;
               const row = { id, revision: 0, archived: false, ...insert };
               data[table].push(row);
               return { data: { ...row }, error: null };
             }
-            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources', 'dashboard_insurance_rules', 'dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides', 'organization_contacts', 'company_email_contacts', 'dashboard_financing', 'dashboard_travel', 'dashboard_vitamin_menu'].includes(table) || !changes) return response;
+            if (!['clinic_contacts', 'clinic_treatment_prices', 'clinic_opening_hours', 'dashboard_resources', 'dashboard_insurance_rules', 'dashboard_shared_messages', 'dashboard_shared_voicemails', 'dashboard_treatment_guides', 'organization_contacts', 'company_email_contacts', 'dashboard_financing', 'dashboard_travel', 'dashboard_transport_entries', 'dashboard_vitamin_menu'].includes(table) || !changes) return response;
             const records = Array.isArray(data[table]) ? data[table] : [data[table]];
             const row = records.find(clinic =>
               [...filters].every(([key, value]) => key === 'schedule' ? JSON.stringify(clinic[key]) === value : clinic[key] === value)

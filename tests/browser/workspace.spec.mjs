@@ -1063,3 +1063,35 @@ test('price notes save and clear independently of clinic prices', async ({ page 
   await dialog.getByRole('button', { name: 'Save note' }).click();
   await expect(edit).toHaveText('Add note');
 });
+
+test('new transport entries reach advisors without changing legacy cards', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'travel-title');
+  const add = page.getByRole('button', { name: 'Add transport entry' });
+  await add.click();
+  const dialog = page.getByRole('dialog', { name: 'Add transport entry' });
+  await dialog.getByLabel('Title').fill('Synthetic shuttle');
+  await dialog.getByLabel('Coverage and eligibility').fill('Synthetic county residents.');
+  await dialog.getByLabel('Booking instructions').fill('Book ahead.');
+  await page.evaluate(() => { window.fixtureFailedWrite = 'dashboard_transport_entries'; });
+  await dialog.getByRole('button', { name: 'Save entry' }).click();
+  await expect(dialog.getByRole('status')).toContainText('Could not save');
+  await page.evaluate(() => { window.fixtureFailedWrite = null; });
+  await dialog.getByRole('button', { name: 'Save entry' }).click();
+  const edit = page.getByRole('button', { name: 'Edit Synthetic shuttle' });
+  await expect(edit).toBeFocused();
+  await edit.click();
+  const reopened = page.getByRole('dialog', { name: 'Edit Synthetic shuttle' });
+  await expect(reopened.getByLabel('Booking instructions')).toHaveValue('Book ahead.');
+  await reopened.getByLabel('Booking instructions').fill('Book one day ahead.');
+  await reopened.getByRole('button', { name: 'Save entry' }).click();
+  await expect(edit).toBeFocused();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.getByRole('heading', { name: 'Synthetic shuttle' })).toBeVisible();
+  await expect(page.getByText('Book one day ahead.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Access-A-Ride' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'MASS' })).toBeVisible();
+  await expect(add).toBeHidden();
+  await expect(edit).toBeHidden();
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/transport-entry.png', fullPage: true });
+});

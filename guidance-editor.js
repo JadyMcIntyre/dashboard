@@ -164,5 +164,130 @@ function createTravelEditor(client) {
       nodes: [heading.parentElement.querySelector(".transport-area"), ...host.querySelectorAll("p")]
     });
   }
-  return createGuidanceEditor(client, "dashboard_travel", cards);
+  const legacy = createGuidanceEditor(client, "dashboard_travel", cards);
+  const entries = createTransportEntriesEditor(client);
+  return {
+    fetchCatalog: () => Promise.all([legacy.fetchCatalog(), entries.fetchCatalog()]),
+    setCatalog(value) {
+      const [cards, rows] = value || [null, null];
+      legacy.setCatalog(cards);
+      entries.setCatalog(rows);
+    },
+    setRole(role) {
+      legacy.setRole(role);
+      entries.setRole(role);
+    }
+  };
+}
+
+function createTransportEntriesEditor(client) {
+  const root = document.querySelector("#transport-entries");
+  const actions = document.querySelector("#transport-entry-actions");
+  const add = actions.querySelector("[data-add-transport]");
+  const availability = actions.querySelector("[role=status]");
+  const dialog = document.querySelector("#transport-entry-editor");
+  const form = dialog.querySelector("form");
+  const save = form.querySelector('[type="submit"]');
+  const cancel = form.querySelector("[data-cancel-transport]");
+  const status = form.querySelector("[role=status]");
+  const fields = ["title", "coverage", "booking"];
+  const table = () => client.from("dashboard_transport_entries");
+  let catalog = null;
+  let role;
+  let selection;
+
+  function canEdit() { return catalog && ["manager", "owner"].includes(role); }
+
+  function open(row = null) {
+    if (!canEdit() || save.disabled) return;
+    selection = { row };
+    dialog.querySelector("h3").textContent = row ? "Edit " + row.title : "Add transport entry";
+    fields.forEach(key => { form.elements[key].value = row?.[key] || ""; });
+    status.textContent = "";
+    dialog.showModal();
+  }
+
+  function render() {
+    const manager = ["manager", "owner"].includes(role);
+    actions.hidden = !manager;
+    add.hidden = !canEdit();
+    availability.textContent = manager && !catalog ? "Could not load additional transport entries. Reload to try again." : "";
+    root.innerHTML = (catalog || []).map(row => `<article class="transport-support ds-card">
+      <h3>${escapeHtml(row.title)}</h3>
+      <div class="transport-support-details"><p>${escapeHtml(row.coverage)}</p><p>${escapeHtml(row.booking)}</p>
+        ${canEdit() ? `<button class="ds-button" type="button" data-transport-entry="${escapeHtml(row.id)}"
+          aria-label="Edit ${escapeHtml(row.title)}">Edit</button>` : ""}
+      </div></article>`).join("");
+  }
+
+  function busy(value) {
+    save.disabled = cancel.disabled = value;
+    fields.forEach(key => { form.elements[key].readOnly = value; });
+  }
+
+  add.onclick = () => open();
+  root.onclick = event => {
+    const trigger = event.target.closest("[data-transport-entry]");
+    if (trigger && canEdit()) open(catalog.find(row => row.id === trigger.dataset.transportEntry));
+  };
+  cancel.onclick = () => dialog.close();
+  dialog.oncancel = event => { if (save.disabled) event.preventDefault(); };
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (!canEdit() || save.disabled) return;
+    const request = selection;
+    const changes = Object.fromEntries(fields.map(key => [key, form.elements[key].value.trim()]));
+    if (Object.values(changes).some(value => !value)) {
+      status.textContent = "Complete each field before saving.";
+      return;
+    }
+    busy(true);
+    status.textContent = "Saving…";
+    try {
+      const row = request.row;
+      const query = row
+        ? table().update({ ...changes, revision: row.revision + 1 }).eq("id", row.id).eq("revision", row.revision)
+        : table().insert(changes);
+      const { data, error } = await query.select("*").maybeSingle();
+      if (request !== selection) return;
+      if (error) throw error;
+      if (!data) {
+        status.textContent = "This entry changed. Reload and try again.";
+        return;
+      }
+      catalog = row ? catalog.map(item => item.id === row.id ? data : item) : [...catalog, data];
+      dialog.close();
+      render();
+      root.querySelector(`[data-transport-entry="${CSS.escape(data.id)}"]`)?.focus();
+      showToast("Transport entry saved.");
+    } catch {
+      if (request === selection) status.textContent = "Could not save the transport entry. Try again.";
+    } finally {
+      if (request === selection) busy(false);
+    }
+  };
+
+  function resetEditor() {
+    selection = null;
+    dialog.close();
+    busy(false);
+  }
+
+  return {
+    async fetchCatalog() {
+      try {
+        const { data, error } = await table().select("*").order("created_at").order("id");
+        return error ? null : data;
+      } catch {
+        return null;
+      }
+    },
+    setCatalog(rows) { resetEditor(); catalog = rows; render(); },
+    setRole(value) {
+      role = value;
+      if (!canEdit()) resetEditor();
+      render();
+    }
+  };
 }

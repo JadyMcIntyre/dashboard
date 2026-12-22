@@ -610,3 +610,8 @@
 
 #treatment-pricing-form fieldset:not([hidden]) { display: grid; gap: var(--ds-3); }
 .guide-price-note { overflow-wrap: anywhere; }
+
+#transport-entry-editor form {
+  display: grid;
+  gap: var(--ds-3);
+}

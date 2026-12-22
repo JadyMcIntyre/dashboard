@@ -141,6 +141,25 @@
 <div><p class="section-kicker">Transport support</p><h3 id="transport-support-title">Access-A-Ride</h3><span class="transport-area">NYC area · Eligibility required</span></div>
 <div class="transport-support-details"><p>For people whose disability prevents them from using public buses or subways for some or all trips. MTA assessment and approval are required; age 65+ or Medicare alone does not establish eligibility.</p><p>Confirm that the patient is enrolled, the pickup and clinic addresses are covered, and the arrangement meets the clinic’s transport requirements.</p><div class="transport-links"><a id="access-a-ride-link" rel="noopener noreferrer" target="_blank">Eligibility &amp; application ↗</a><a id="access-a-ride-phone"></a></div></div>
 </aside><aside aria-labelledby="mass-transport-title" class="transport-support ds-card"><div><p class="section-kicker">Transport support</p><h3 id="mass-transport-title">MASS</h3><span class="transport-area">Medicaid insurance patients only</span></div><div class="transport-support-details"><p>Transport option for patients with Medicaid insurance only.</p><p>Confirm booking arrangements and the clinic’s pickup and escort requirements before the appointment.</p></div></aside>
+<div class="template-toolbar" id="transport-entry-actions" hidden>
+  <button class="ds-button" type="button" data-add-transport>Add transport entry</button>
+  <p role="status"></p>
+</div>
+<div id="transport-entries"></div>
+<dialog class="ds-dialog" id="transport-entry-editor" aria-labelledby="transport-entry-title">
+  <h3 id="transport-entry-title">Add transport entry</h3>
+  <form>
+    <p class="view-description">Visible to advisors for all clinics.</p>
+    <label class="ds-field">Title<input class="ds-input" name="title" maxlength="160" required autofocus/></label>
+    <label class="ds-field">Coverage and eligibility<textarea class="ds-input" name="coverage" maxlength="1000" rows="3" required></textarea></label>
+    <label class="ds-field">Booking instructions<textarea class="ds-input" name="booking" maxlength="1000" rows="3" required></textarea></label>
+    <p role="status"></p>
+    <div class="template-toolbar">
+      <button class="ds-button" type="submit" data-variant="primary">Save entry</button>
+      <button class="ds-button" type="button" data-cancel-transport>Cancel</button>
+    </div>
+  </form>
+</dialog>
 <div class="travel-results" hidden="" id="travel-results"><p class="travel-summary" id="travel-summary" role="status"></p><div class="travel-clinics" id="travel-clinics"></div></div>
 </section>
 <section aria-label="Insurance" aria-labelledby="insurance-title" class="panel panel-full" data-workspace-view="insurance-title" hidden="">
