@@ -999,3 +999,31 @@ test('persisted template tombstones hide bundled templates on load', async ({ pa
   await page.getByRole('button', { name: 'Voicemail scripts', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Edit shared voicemail script: Online Form' })).toHaveCount(0);
 });
+
+test('contextual guide editing exposes existing facts and preserves unrelated sections', async ({ page }) => {
+  await page.addInitScript(() => { window.fixtureStaffRole = 'manager'; });
+  await openWorkspace(page, 'light', 'treatment-title');
+  await treatment(page, 'spravato').click();
+  const guide = page.locator('#treatment-guide-content');
+  const before = await guide.locator('.guide-sections').innerText();
+  const facts = guide.getByRole('button', { name: 'Edit At a glance' });
+  await facts.click();
+  const editor = page.getByRole('dialog', { name: /Edit At a glance/ });
+  await expect(editor.getByLabel('Summary')).toHaveCount(0);
+  await editor.getByLabel('At-a-glance note').fill('Synthetic advisor reference.');
+  await editor.getByText('Preview guide content').click();
+  await expect(editor.locator('.guide-editor-preview')).toContainText('Synthetic advisor reference.');
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/guide-section.png' });
+  await editor.getByRole('button', { name: 'Save guide' }).click();
+  await expect(facts).toBeFocused();
+  await expect(guide.locator('.guide-sections')).toHaveText(before, { useInnerText: true });
+  await guide.getByRole('button', { name: /Edit section:/ }).first().click();
+  const section = page.getByRole('dialog');
+  await expect(section.getByRole('textbox')).toHaveCount(2);
+  await section.getByLabel('Section 1 text').fill('Synthetic appointment workflow.');
+  await section.getByRole('button', { name: 'Save guide' }).click();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(facts).toBeHidden();
+  await expect(guide).toContainText('Synthetic advisor reference.');
+  await expect(guide).toContainText('Synthetic appointment workflow.');
+});

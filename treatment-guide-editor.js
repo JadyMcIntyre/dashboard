@@ -2,6 +2,7 @@ const defaultTreatmentGuides = structuredClone(treatmentGuides);
 
 function createTreatmentGuideEditor(client) {
   const controls = document.querySelector("#guide-management");
+  const contentRoot = document.querySelector("#treatment-guide-content");
   const dialog = document.querySelector("#guide-editor");
   const form = dialog.querySelector("form");
   const fields = form.querySelector("fieldset");
@@ -18,16 +19,21 @@ function createTreatmentGuideEditor(client) {
   let role = null;
   let selected;
   let readDraft;
+  let part;
+  let opener;
 
   function refresh() {
     controls.hidden = !catalog || !["manager", "owner"].includes(role);
+    contentRoot.querySelectorAll("[data-edit-guide-part]").forEach(button => { button.hidden = controls.hidden; });
   }
 
-  document.querySelector("#guide-edit").addEventListener("click", () => {
+  function openEditor(button, target = "all") {
     if (controls.hidden || save.disabled) return;
+    opener = button;
+    part = target;
     selected = treatmentGuides.find(guide => guide.id === selectedTreatmentGuide);
     const clinic = clinicLocations[selectedLocationId];
-    pricing.hidden = selected.id !== "ivk" || !clinic;
+    pricing.hidden = !["all", "facts"].includes(part) || selected.id !== "ivk" || !clinic;
     if (!pricing.hidden) {
       configureManagerSettingsLink(pricing.querySelector("a"), "pricing",
         `Open ${clinic.name} treatment pricing`, selectedLocationId);
@@ -47,34 +53,52 @@ function createTreatmentGuideEditor(client) {
       fields.append(wrapper);
       return input;
     }
-    const summary = field("Summary", selected.summary, true);
+    const summary = ["all", "summary"].includes(part) ? field("Summary", selected.summary, true) : null;
+    const editFacts = ["all", "facts"].includes(part);
     const facts = selected.facts.map(([label, value]) => [label,
-      selected.id === "ivk" && label === "Pricing" ? null : field(label, value)]);
-    const sections = selected.sections.map(([title, body], index) => [
+      !editFacts || (selected.id === "ivk" && label === "Pricing") ? null : field(label, value)]);
+    const sections = selected.sections.map(([title, body], index) => part === "all" || part === String(index) ? [
       field(`Section ${index + 1} heading`, title), field(`Section ${index + 1} text`, body, true)
-    ]);
-    const note = selected.id === "ivk" ? null : field("At-a-glance note", selected.note, true);
+    ] : null);
+    const note = !editFacts || selected.id === "ivk" ? null : field("At-a-glance note", selected.note, true);
     readDraft = () => ({
-      summary: summary.value.trim(),
+      summary: summary ? summary.value.trim() : selected.summary,
       facts: facts.map(([label, input], index) => [label, input ? input.value.trim() : selected.facts[index][1]]),
-      sections: sections.map(pair => pair.map(input => input.value.trim())),
+      sections: sections.map((pair, index) => pair ? pair.map(input => input.value.trim()) : selected.sections[index]),
       note: note ? note.value.trim() : selected.note
     });
-    dialog.querySelector("h3").textContent = `Edit ${selected.name} guide`;
+    const subject = { summary: "Summary", facts: "At a glance" }[part] || selected.sections[part]?.[0];
+    dialog.querySelector("h3").textContent = subject ? `Edit ${subject} · ${selected.name}` : `Edit ${selected.name} guide`;
     status.textContent = "";
     renderPreview();
     initialDraft = snapshot();
     dialog.querySelector("details").open = false;
-    fields.querySelector("textarea").autofocus = true;
+    fields.querySelector("input, textarea").autofocus = true;
     dialog.showModal();
     form.querySelector(".guide-scroll").scrollTop = 0;
+  }
+
+  document.querySelector("#guide-edit").addEventListener("click", event => openEditor(event.currentTarget));
+  contentRoot.addEventListener("treatment-guide-rendered", refresh);
+  contentRoot.addEventListener("click", event => {
+    const button = event.target.closest("[data-edit-guide-part]");
+    if (button) openEditor(button, button.dataset.editGuidePart);
   });
 
   function renderPreview() {
     const { summary, facts, sections, note } = readDraft();
-    preview.innerHTML = `<p>${escapeHtml(summary)}</p><dl class="guide-facts">${facts
+    if (part === "summary") {
+      preview.textContent = summary;
+      return;
+    }
+    if (part !== "all" && part !== "facts") {
+      const [title, body] = sections[part];
+      preview.innerHTML = `<h4>${escapeHtml(title)}</h4><p>${escapeHtml(body)}</p>`;
+      return;
+    }
+    preview.innerHTML = `${part === "all" ? `<p>${escapeHtml(summary)}</p>` : ""}<dl class="guide-facts">${facts
       .filter(([label]) => selected.id !== "ivk" || label !== "Pricing").map(renderGuideFact).join("")}</dl>
-      ${selected.id === "ivk" ? "" : `<p>${escapeHtml(note)}</p>`}${sections.map(([title, body]) =>
+      ${selected.id === "ivk" ? "" : `<p>${escapeHtml(note)}</p>`}${(part === "all" ? sections : []).map(([title, body]) =>
         `<h4>${escapeHtml(title)}</h4><p>${escapeHtml(body)}</p>`).join("")}`;
   }
 
@@ -128,6 +152,7 @@ function createTreatmentGuideEditor(client) {
       Object.assign(selected, data.content);
       dialog.close();
       renderTreatmentGuide();
+      (part === "all" ? opener : contentRoot.querySelector(`[data-edit-guide-part="${part}"]`))?.focus();
       showToast("Treatment guide saved.");
     } catch {
       if (dialog.open) status.textContent = "Could not save the guide. Try again.";

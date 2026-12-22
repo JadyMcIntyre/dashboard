@@ -598,3 +598,5 @@
   font-weight: 600;
   color: var(--ds-accent);
 }
+
+#treatment-guide-content .guide-section-edit { margin-block: var(--ds-2); }
