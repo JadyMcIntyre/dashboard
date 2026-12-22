@@ -541,10 +541,13 @@
     <dialog class="ds-dialog" id="treatment-pricing-editor" aria-labelledby="treatment-pricing-editor-title">
       <h3 id="treatment-pricing-editor-title"></h3>
       <form id="treatment-pricing-form">
+        <fieldset data-price-fields>
         <label class="ds-field">Standard price (USD)<input class="ds-input" name="standard_price" type="number" min="0.01" max="99999999.99" step="0.01"/></label>
         <label class="ds-field">Promotional price (USD)<input class="ds-input" name="promotional_price" type="number" min="0.01" max="99999999.99" step="0.01"/></label>
         <label class="ds-field"><span id="treatment-pricing-offer-label">Clinic offer (USD)</span><input class="ds-input" name="offer_price" type="number" min="0.01" max="99999999.99" step="0.01"/></label>
         <p class="view-description">Leave all prices blank when the clinic has no prices to display.</p>
+        </fieldset>
+        <label class="ds-field" data-price-note hidden>Advisor pricing note<textarea class="ds-input" name="advisor_note" maxlength="500" rows="3"></textarea><small>Optional. Shown beside the price for this clinic when a price is listed.</small></label>
         <p role="status"></p>
         <div class="template-toolbar">
           <button class="ds-button" data-variant="primary" type="submit">Save prices</button>

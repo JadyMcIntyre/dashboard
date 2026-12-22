@@ -1027,3 +1027,39 @@ test('contextual guide editing exposes existing facts and preserves unrelated se
   await expect(guide).toContainText('Synthetic advisor reference.');
   await expect(guide).toContainText('Synthetic appointment workflow.');
 });
+
+test('price notes save and clear independently of clinic prices', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.fixtureStaffRole = 'manager';
+    window.fixturePriceNotes = { FL: 'Unpriced clinics do not show this.' };
+  });
+  await openWorkspace(page, 'light', 'manage-clinic-data-title');
+  await page.getByLabel('Clinic to manage').selectOption('CHELSEA');
+  const edit = page.getByRole('button', { name: 'Edit Chelsea pricing note' });
+  const dialog = page.getByRole('dialog', { name: 'Edit Chelsea pricing note' });
+  await edit.click();
+  await expect(dialog.getByLabel('Standard price (USD)')).toBeHidden();
+  await dialog.getByLabel('Advisor pricing note').fill('Synthetic pricing guidance.');
+  await page.evaluate(() => { window.fixtureFailedWrite = 'clinic_treatment_prices'; });
+  await dialog.getByRole('button', { name: 'Save note' }).click();
+  await expect(dialog.getByRole('status')).toContainText('Could not save the pricing note');
+  await page.evaluate(() => { window.fixtureFailedWrite = null; });
+  await dialog.getByRole('button', { name: 'Save note' }).click();
+  await expect(edit).toBeFocused();
+  await page.getByRole('link', { name: 'Treatment guide' }).click();
+  await clinic(page, 'CHELSEA').click();
+  await page.getByLabel('Workspace view').selectOption('advisor');
+  await expect(page.locator('.guide-quick-reference')).toContainText('Synthetic pricing guidance.');
+  await expect(page.locator('.guide-quick-reference')).toContainText('$400 per session');
+  if (process.env.RENUE_UX_SCREENSHOTS) await page.screenshot({ path: process.env.RENUE_UX_SCREENSHOTS + '/pricing-note.png' });
+  await clinic(page, 'FL').click();
+  await expect(page.locator('.guide-price-note')).toHaveCount(0);
+  await page.getByLabel('Workspace view').selectOption('manager');
+  await page.getByRole('link', { name: 'Manage clinic data' }).click();
+  await page.getByLabel('Clinic to manage').selectOption('CHELSEA');
+  await edit.click();
+  await expect(dialog.getByLabel('Advisor pricing note')).toHaveValue('Synthetic pricing guidance.');
+  await dialog.getByLabel('Advisor pricing note').fill('   ');
+  await dialog.getByRole('button', { name: 'Save note' }).click();
+  await expect(edit).toHaveText('Add note');
+});

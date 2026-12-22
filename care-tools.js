@@ -25,10 +25,12 @@ function renderTreatmentGuide() {
   });
   let facts = guide.facts;
   let note = guide.note;
+  let advisorPriceNote;
   if (guide.id === "ivk") {
     const pricing = getIvkPricing(selectedLocationId);
     facts = guide.facts.filter(([label]) => label !== "Pricing");
     if (pricing?.standard_price != null) {
+      advisorPriceNote = pricing.advisor_note;
       facts.push(["Standard price", `${formatTreatmentPrice(pricing.standard_price)} per session`]);
       if (pricing.promotional_price != null) {
         facts.push(["Promotional price", `${formatTreatmentPrice(pricing.promotional_price)} per session`]);
@@ -60,6 +62,7 @@ function renderTreatmentGuide() {
         <h4 id="guide-reference-heading">${treatmentIcon("activity")} At a glance</h4>
         ${edit("facts", "Edit At a glance")}
         <dl class="guide-facts">${facts.map(renderGuideFact).join("")}</dl>
+        ${advisorPriceNote ? `<p class="guide-price-note">${escapeHtml(advisorPriceNote)}</p>` : ""}
         <p class="template-note ds-notice">${treatmentIcon("info")}<span>${escapeHtml(note)}</span></p>
       </aside>
       <div class="guide-sections">${guide.sections.map(([title, text], index) => `<article><h4>${escapeHtml(title)}</h4><p>${escapeHtml(text)}</p>

@@ -600,3 +600,13 @@
 }
 
 #treatment-guide-content .guide-section-edit { margin-block: var(--ds-2); }
+
+#treatment-pricing-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+#treatment-pricing-form fieldset:not([hidden]) { display: grid; gap: var(--ds-3); }
+.guide-price-note { overflow-wrap: anywhere; }
